@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="fonts/fonts.css">
+<title>VEKG Pratiği — Portföy</title>
+<style>
+:root {
+  --bg: #FAF8F3;
+  --paper: #FFFFFF;
+  --paper-tint: #FCFAF5;
+  --border: #E8E3D7;
+  --border-strong: #C8C0A8;
+  --text-primary: #2C2C2A;
+  --text-secondary: #6B6B65;
+  --text-muted: #9A9A92;
+  --accent: #6B2C1A;
+  --accent-light: #C97052;
+  --accent-bg: #FAECE7;
+  --total: #2E2C6B;
+  --depol: #993C1D;
+  --repol: #534AB7;
+  --hint-bg: #FFF8E5;
+  --hint-border: #E8D89C;
+  --success: #5A7340;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100vh; }
+body {
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* ============ UI CHROME ============ */
+.ui-chrome {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--paper);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.chrome-left { display: flex; align-items: baseline; gap: 14px; }
+.chrome-brand {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 17px;
+}
+.chrome-brand .sub {
+  font-style: italic;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  margin-left: 8px;
+  text-transform: uppercase;
+}
+.chrome-status {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 2px;
+}
+.chrome-status.ready {
+  color: var(--success);
+  background: rgba(90, 115, 64, 0.08);
+  border: 1px solid rgba(90, 115, 64, 0.25);
+}
+.chrome-status.partial {
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-light);
+}
+.chrome-status.demo {
+  color: var(--text-muted);
+  background: var(--bg);
+  border: 1px dashed var(--border-strong);
+}
+.chrome-actions { display: flex; gap: 8px; align-items: center; }
+.chrome-hint { font-size: 12px; color: var(--text-muted); font-style: italic; }
+
+.btn {
+  padding: 8px 16px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.14s;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.btn-primary { background: var(--accent); color: var(--paper); }
+.btn-primary:hover { background: var(--depol); }
+.btn-ghost { background: transparent; color: var(--text-secondary); border: 1px solid var(--border-strong); }
+.btn-ghost:hover { border-color: var(--accent-light); color: var(--accent); }
+.btn-danger { background: transparent; color: var(--text-muted); border: 1px solid var(--border); font-size: 12px; }
+.btn-danger:hover { color: var(--depol); border-color: var(--depol); }
+
+/* ============ DOCUMENT ============ */
+.document-wrap {
+  padding: 36px 24px 60px;
+  display: flex;
+  justify-content: center;
+}
+.document {
+  width: 100%;
+  max-width: 780px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 28px rgba(0, 0, 0, 0.04);
+  padding: 64px 72px;
+}
+
+/* Cover */
+.doc-cover {
+  text-align: left;
+  margin-bottom: 36px;
+  padding-bottom: 28px;
+  border-bottom: 2px solid var(--accent);
+}
+.cover-eyebrow {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.cover-title {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 34px;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  margin-bottom: 6px;
+}
+.cover-subtitle {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 17px;
+  color: var(--text-secondary);
+  margin-bottom: 22px;
+}
+.cover-institution {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cover-meta {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 10px 18px;
+  margin-top: 24px;
+  font-size: 13.5px;
+}
+.cover-meta .k {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  color: var(--text-muted);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.cover-meta .v { color: var(--text-primary); }
+.cover-meta .v .durum-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--accent);
+  padding: 2px 7px;
+  border: 1px solid var(--accent-light);
+  border-radius: 2px;
+  background: var(--accent-bg);
+  letter-spacing: 0.08em;
+  margin-left: 6px;
+}
+
+.cover-question {
+  margin-top: 22px;
+  padding: 14px 18px;
+  background: var(--paper-tint);
+  border-left: 3px solid var(--accent-light);
+  border-radius: 2px;
+}
+.cover-question .label {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.cover-question .text {
+  font-size: 13.5px;
+  color: var(--text-primary);
+  font-style: italic;
+  line-height: 1.6;
+}
+
+/* Section */
+.section {
+  margin-bottom: 28px;
+  page-break-inside: avoid;
+}
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+}
+.section-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+.section-title {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 19px;
+  color: var(--text-primary);
+}
+.section-status {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10.5px;
+  color: var(--success);
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  background: rgba(90, 115, 64, 0.08);
+  border-radius: 2px;
+}
+.section-status.empty {
+  color: var(--text-muted);
+  background: var(--bg);
+}
+
+.qa-block {
+  margin-bottom: 12px;
+}
+.qa-block:last-child { margin-bottom: 0; }
+.qa-block .q {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-style: italic;
+  margin-bottom: 4px;
+  line-height: 1.55;
+  display: flex;
+  gap: 8px;
+}
+.qa-block .q .qnum {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.qa-block .a {
+  font-size: 13.5px;
+  color: var(--text-primary);
+  padding: 10px 14px;
+  background: var(--paper-tint);
+  border-left: 2px solid var(--accent-light);
+  border-radius: 2px;
+  line-height: 1.6;
+  margin-left: 22px;
+}
+.qa-block .a.empty {
+  color: var(--text-muted);
+  font-style: italic;
+  border-left-color: var(--border-strong);
+  background: var(--bg);
+}
+
+/* Kapanış section */
+.kapanis-block { margin-bottom: 12px; }
+.kapanis-block .q {
+  font-size: 13.5px;
+  color: var(--text-primary);
+  margin-bottom: 5px;
+  line-height: 1.55;
+  display: flex;
+  gap: 8px;
+}
+.kapanis-block .q .qnum {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--accent);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.kapanis-block .a {
+  font-size: 13.5px;
+  color: var(--text-primary);
+  padding: 10px 14px;
+  background: var(--paper-tint);
+  border-left: 2px solid var(--accent-light);
+  border-radius: 2px;
+  line-height: 1.6;
+  margin-left: 22px;
+}
+.kapanis-block .a.empty {
+  color: var(--text-muted);
+  font-style: italic;
+  border-left-color: var(--border-strong);
+  background: var(--bg);
+}
+.kapanis-block.free .q .qnum { color: var(--total); }
+.kapanis-block.free .a {
+  border-left-color: var(--total);
+  background: rgba(46, 44, 107, 0.04);
+  border-left-width: 3px;
+}
+
+/* Özet */
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+.summary-card {
+  padding: 14px 16px;
+  background: var(--paper-tint);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+.summary-card .k {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+.summary-card .v {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 20px;
+  color: var(--accent);
+  font-weight: 500;
+}
+.summary-card .v .total {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* Document footer */
+.doc-footer {
+  margin-top: 44px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--border);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.doc-footer .left { font-style: italic; }
+
+
+/* ===== Telefon / dar ekran ===== */
+@media (max-width: 760px) {
+  .ui-chrome { flex-wrap: wrap; padding: 10px 12px; gap: 10px; position: static; }
+  .chrome-actions { flex-wrap: wrap; }
+  .document-wrap { padding: 12px 8px 40px; }
+  .document { padding: 28px 20px; }
+  .cover-title { font-size: 27px; }
+  .cover-meta { grid-template-columns: 1fr; gap: 2px 0; }
+  .cover-meta .k { margin-top: 8px; }
+  .summary-grid { grid-template-columns: 1fr; }
+  .qa-block .a, .kapanis-block .a { margin-left: 0; }
+}
+
+/* ============ PRINT ============ */
+@media print {
+  body { background: white; font-size: 11pt; }
+  .ui-chrome { display: none !important; }
+  .document-wrap { padding: 0; }
+  .document {
+    box-shadow: none;
+    border: none;
+    max-width: none;
+    padding: 0;
+    width: 100%;
+  }
+  .doc-cover { page-break-after: always; }
+  .section { page-break-inside: avoid; }
+  .qa-block .a, .kapanis-block .a, .cover-question, .summary-card {
+    background: white;
+    border-color: var(--accent-light);
+  }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ============ UI CHROME ============ -->
+<div class="ui-chrome">
+  <div class="chrome-left">
+    <div class="chrome-brand">VEKG Pratiği <span class="sub">Portföy</span></div>
+    <span class="chrome-status" id="chromeStatus">— Yükleniyor</span>
+    <span class="chrome-hint">Teslim için PDF'i ya da HTML dosyasını indirip hocanın belirttiği yere yükle.</span>
+  </div>
+  <div class="chrome-actions">
+    <button class="btn btn-ghost" onclick="goEdit()">← Düzenle</button>
+    <button class="btn btn-ghost" onclick="downloadHTML()">HTML indir</button>
+    <button class="btn btn-primary" onclick="window.print()">PDF / Yazdır</button>
+    <button class="btn btn-danger" onclick="resetSession()">Yeni öğrenci için sıfırla</button>
+  </div>
+</div>
+
+<!-- ============ DOCUMENT (JS-rendered) ============ -->
+<div class="document-wrap">
+  <article class="document" id="document"></article>
+</div>
+
+<script>
+// ============ STORAGE ============
+const STORAGE_KEY = 'vekg_practice_state_v1';
+function loadState() {
+  try { const r = localStorage.getItem(STORAGE_KEY); return r ? JSON.parse(r) : null; }
+  catch (e) { return null; }
+}
+function clearState() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+}
+
+// ============ STATIC DATA ============
+const patients = {
+  ahmet: { name: "Ahmet", demo: "52 y · erkek", durum: "RAD",
+    context: "Uzun yıllardır sigara öyküsü, KOAH tanısı. Eforda nefes darlığı, ayak bileğinde ödem. Acile başvurdu, EKG çekildi.",
+    question: "Akciğer hastalığı kalbin elektriksel hikâyesini neden değiştirdi? Aksın sağa kayması nereden, neyden geliyor?" },
+  fatma: { name: "Fatma", demo: "65 y · kadın", durum: "LAD",
+    context: "Uzun süredir hipertansiyon takipli, ara sıra çarpıntısı oluyor. Rutin kontrol amaçlı EKG çekildi.",
+    question: "Kalp kası belirgin büyümediği hâlde aks neden sola saptı? Mekanizma kütle mi, sıra mı?" },
+  mehmet: { name: "Mehmet", demo: "60 y · erkek", durum: "MI",
+    context: "Altı ay önce ön yüz miyokard enfarktüsü geçirmiş, kontrol amacıyla kardiyoloji polikliniğine geldi. EKG'de R dalgaları küçülmüş, frontal aks sola sapmış.",
+    question: "Bir bölge \"sustuğunda\" (kas öldüğünde) ve çevre duvar zamanla telafi etmeye başladığında, toplam kalp vektörü ve EKG nasıl değişir? Mehmet'in aksı LAD zonunda — bu Fatma'nın LAD'inden mekanik olarak nasıl farklı?" },
+  selin: { name: "Selin", demo: "28 y · kadın", durum: "Ekstrem",
+    context: "Sağlıklı üniversite öğrencisi. Son haftalarda ara sıra \"kalbim atlıyor\" hissi oluyor. EKG'de tek bir ventriküler erken atım yakalanmış.",
+    question: "Bu atım kalbin normal komuta zincirinden geçmediyse, hangi yoldan geçmiş olabilir?" }
+};
+
+const modules = [
+  { id: 1, name: "Dipol ve voltmetre laboratuvarı",
+    q1: "Probu dipolün eksenine dik yerleştirdiğinde voltmetre ne gösteriyor?",
+    q2: "Probu dipole yaklaştırdığında voltaj nasıl değişti? Uzaklaştırınca?" },
+  { id: 2, name: "Lokal dipoller — toplam dipol",
+    q1: "'R zirvesi' anında LVA bölgesini kapat. Toplam vektör ne kadar küçüldü?",
+    q2: "'Q dalgası' anında septum hangi yöne bakıyor? Lead I'de pozitif mi, negatif mi okuma verir?" },
+  { id: 3, name: "Einthoven üçgeni (anlık)",
+    q1: "Manuel modda dipolü tam aşağı çevir. Lead I ve Lead III okumalarından hangisi daha büyük? Neden?",
+    q2: "QRS zirvesinde üç derivasyondan hangisi en büyük? Dipol o anda nereye bakıyor?" },
+  { id: 4, name: "Kardiyak döngü",
+    q1: "Q dalgası sırasında dipol hangi yöne bakıyor?",
+    q2: "T dalgası süresince dipol R zirvesindekiyle aynı yönde mi, ters yönde mi? T'nin pozitif görünmesiyle ilgisi?" },
+  { id: 5, name: "Vektör loop (VKG)",
+    q1: "Normal ile {{patient}}'in EKG'si arasında QRS loop'un boyu ve yönü nasıl değişti?",
+    q2: "{{patient}}'in EKG'sinde QRS-T açısı kaç derece? Konkordan mı, diskordant mı?" },
+  { id: 6, name: "Hekzaksiyel diyagram ve QRS aksı",
+    q1: "Lead I ve aVF işaretlerine bak. {{patient}}'in aksı hangi zona düşüyor?",
+    q2: "Klinik not paneline bak: {{patient}}'in EKG'sinde hangi bölge(ler) değişmiş? 1–2 cümleyle özetle." },
+  { id: 7, name: "12 derivasyon ve üç ortogonal düzlem",
+    q1: "{{patient}}'in EKG'sinde V₁ Normal'a göre değişti mi? Nasıl?",
+    q2: "Üç düzlemden hangisi {{patient}}'in anomalisini en net gösteriyor?" }
+];
+
+const kapanisQuestions = {
+  1: "Hastanın aksı normal aralıkta mı? Hangi zona düşüyor?",
+  2: "Aks bu yöne neden saptı? Kütle mi, sıra mı, yön mü değişti?",
+  3: "Loop morfolojisi (büyüklük, yön, eğim) hastanın patolojisi hakkında ne söylüyor?",
+  4: "12 derivasyondaki en belirgin imza hangi derivasyon(lar)da görülüyor?",
+  5: "Serbest yazım (3–5 cümle): Bu EKG'nin hikâyesini fizyolojiden klinik tabloya kadar tek paragrafta anlat."
+};
+
+// Demo state (when no state in localStorage) — Ahmet, fully filled
+const demoState = {
+  v: 1,
+  student: { ad: "Demo", soyad: "Öğrenci", numara: "20210000" },
+  patient: "ahmet",
+  answers: {
+    1: {
+      q1: "Voltmetre 0 mV okudu. Okuma, dipolün prob yönüne izdüşümüne bağlı (V ∝ cos θ); θ = 90° olduğunda cos θ = 0, yani izdüşüm sıfır.",
+      q2: "Yaklaştırınca voltaj büyüdü, uzaklaştırınca küçüldü: uzaklık arttıkça okuma azalıyor (ideal dipol modunda 1/r ile). Gerçek EKG'de elektrotların kalbe uzaklığı sabit olduğu için asıl belirleyici yön."
+    },
+    2: {
+      q1: "Toplam vektör yaklaşık dörtte birine indi (1.18 mV → ~0.33 mV). LVA, R zirvesinde açık ara en büyük katkıyı veren bölgeymiş.",
+      q2: "Septum vektörü hastanın sağına ve yukarı bakıyor (−130°). Lead I'in pozitif ucuna (hastanın solu) ters yönde olduğu için Lead I'de negatif okuma verir — bu da küçük Q dalgasını oluşturuyor."
+    },
+    3: {
+      q1: "Lead III, Lead I'den büyük; Lead I sıfıra yakın. Dipol +90°'de iken Lead I ekseni (0°) dipole dik kalıyor, Lead III ekseni (+120°) ise dipolle yalnızca 30° açı yapıyor (Lead II de aynı açıyla eşit okuma veriyor).",
+      q2: "Lead II en büyük. Dipol o anda aşağı-sola (yaklaşık +68°) bakıyor; Lead II ekseni (+60°) bu yöne en yakın olduğu için en büyük izdüşüm Lead II'de görülüyor."
+    },
+    4: {
+      q1: "Septum aktivasyonu sırasında dipol hastanın sağına ve yukarı bakıyor. Bu yön Lead I'de negatif okuma verdiği için Q dalgasını oluşturuyor.",
+      q2: "Aynı yönde — sol-aşağıya doğru. Repolarizasyon ters sırada (epi → endo) yayıldığı için dipolün yönü depolarizasyondakiyle aynı kalıyor. Bu yüzden T dalgası R ile aynı işarette, yani pozitif görünüyor."
+    },
+    5: {
+      q1: "Loop belirgin büyüdü (QRS max 1.18 → 1.67 mV) ve eksen sağa-aşağıya kaydı. Sağ ventrikül hipertrofisi sebebiyle RV bölgesinin katkısı baskınlaştı.",
+      q2: "QRS-T açısı yaklaşık 38°, konkordan. QRS loop'u sağa kaysa da T loop'u Normal'dekiyle aynı kalıyor; yani değişiklik depolarizasyonda, repolarizasyon korunmuş."
+    },
+    6: {
+      q1: "Lead I negatif, aVF pozitif. İki derivasyon yöntemine göre aks RAD (sağ aks sapması) zonunda, yaklaşık +101°.",
+      q2: "RV bölgesinin ağırlığı 0.45'ten 1.58'e çıkmış — yaklaşık 3.5 katına. Yönü de +95°'den +120°'ye kaymış. Sağ ventrikül hem büyümüş hem de aktivasyon yönü daha aşağı dönmüş."
+    },
+    7: {
+      q1: "Evet — V₁'de R/S oranı belirgin arttı, dominant R görüntüsü çıktı. RV depolarizasyon vektörü V₁ derivasyonuna doğru yöneldiği için, RV'nin katkısı arttıkça V₁ daha pozitif okuma vermeye başlıyor.",
+      q2: "Frontal düzlem aks sapmasını en net gösteriyor (Lead I negatif + aVF pozitif). Horizontal düzlem V₁'deki R dominansıyla doğrulayıcı; sagittal düzlem ek bilgi vermiyor."
+    }
+  },
+  kapanis: {
+    1: "Aks normal aralığın dışında, yaklaşık +101°. RAD (sağ aks sapması) zonunda.",
+    2: "Kütle değişti — RV bölgesinin ağırlığı yaklaşık 3.5 kat artmış. Aynı zamanda yönü de sağa-aşağıya kaydı. Sıralama (His-Purkinje üzerinden aktivasyon) korunmuş.",
+    3: "Loop büyük (QRS maks 1.67 mV) ve aşağı-sağa yönelmiş; QRS-T açısı ~38° ile konkordan kalıyor. Büyüyen ve yön değiştiren loop artmış RV kütlesini gösteriyor; T loop'u değişmediği için imza depolarizasyonda.",
+    4: "Lead I negatif, aVF pozitif (frontal aks); V₁'de dominant R (horizontal düzlemde RV baskınlığı). Bu iki imza birlikte RV hipertrofisini destekliyor.",
+    5: "Ahmet'in uzun yıllar süren KOAH'ı, kronik hipoksi yoluyla pulmoner damar yatağında dirence ve pulmoner hipertansiyona yol açmış. Sağ ventrikül bu yüksek dirence karşı pompalamak için kalınlaşmış (hipertrofi). Hipertrofik RV, depolarizasyon sırasında toplam dipole eskisinden çok daha büyük bir katkı veriyor. Bu da kalbin toplam elektriksel vektörünü sağa-aşağıya kaydırıyor: aks +41°'den +101°'e sapıyor. Aynı hikâye projeksiyonlar boyunca aynı imzayla görünüyor — VKG loop'u büyüyor ve sağa kayıyor, hekzaksiyelde aks RAD zonuna düşüyor, V₁'de R/S oranı tersine dönüyor. Hepsi tek bir fizyolojik mekanizmanın farklı yüzleri."
+  }
+};
+
+// ============ STATE RESOLUTION ============
+let activeState = loadState();
+let isDemoMode = false;
+if (!activeState || !activeState.patient || !activeState.student) {
+  activeState = demoState;
+  isDemoMode = true;
+}
+
+function ans(modId, q) {
+  const a = activeState.answers && activeState.answers[modId];
+  return a ? (a[q] || "") : "";
+}
+function kap(i) {
+  return (activeState.kapanis && activeState.kapanis[i]) || "";
+}
+function patientName() { return patients[activeState.patient].name; }
+// Türkçe ilgi hâli eki: Ahmet'in, Fatma'nın, Mehmet'in, Selin'in
+const patientGenitive = { ahmet: "Ahmet'in", fatma: "Fatma'nın", mehmet: "Mehmet'in", selin: "Selin'in" };
+function substitute(text) {
+  return text
+    .replace(/\{\{patient\}\}'in/g, patientGenitive[activeState.patient])
+    .replace(/\{\{patient\}\}/g, patientName());
+}
+
+function moduleComplete(id) {
+  return ans(id, 'q1').trim() !== "" && ans(id, 'q2').trim() !== "";
+}
+function completedModules() {
+  return modules.filter(m => moduleComplete(m.id)).length;
+}
+function kapanisComplete() {
+  return [1,2,3,4,5].every(i => kap(i).trim() !== "");
+}
+function answeredQuestions() {
+  let n = 0;
+  modules.forEach(m => {
+    if (ans(m.id, 'q1').trim()) n++;
+    if (ans(m.id, 'q2').trim()) n++;
+  });
+  return n;
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+}
+
+// ============ RENDER ============
+function renderDocument() {
+  const p = patients[activeState.patient];
+  const s = activeState.student;
+  const now = new Date();
+  // Kapaktaki tarih = seansın başladığı gün; altbilgideki zaman = belgenin oluşturulduğu an
+  const started = (activeState.meta && activeState.meta.startedAt) ? new Date(activeState.meta.startedAt) : now;
+  const trDate = started.toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' });
+  const genDate = now.toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' });
+  const trTime = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+
+  // Chrome status indicator
+  const cs = document.getElementById('chromeStatus');
+  if (isDemoMode) {
+    cs.className = 'chrome-status demo';
+    cs.textContent = 'Demo modu';
+  } else if (completedModules() === 7 && kapanisComplete()) {
+    cs.className = 'chrome-status ready';
+    cs.textContent = '✓ Hazır';
+  } else {
+    cs.className = 'chrome-status partial';
+    cs.textContent = 'Kısmen dolu';
+  }
+
+  let html = `
+    <header class="doc-cover">
+      <div class="cover-eyebrow">VEKG · Vektörel EKG Pratiği</div>
+      <h1 class="cover-title">Klinik Portföy</h1>
+      <div class="cover-subtitle">Kalbin elektriksel hikâyesi — yedi modüllük keşif</div>
+      <div class="cover-institution">Akdeniz Üniversitesi · Tıp Fakültesi · Dönem 2</div>
+
+      <div class="cover-meta">
+        <div class="k">Öğrenci</div>
+        <div class="v"><strong>${escapeHtml(s.ad)} ${escapeHtml(s.soyad)}</strong> · ${escapeHtml(s.numara)}</div>
+
+        <div class="k">Tarih</div>
+        <div class="v">${trDate}</div>
+
+        <div class="k">Hasta</div>
+        <div class="v"><strong>${p.name}</strong> · ${p.demo} <span class="durum-tag">${p.durum}</span></div>
+
+        <div class="k">Klinik bağlam</div>
+        <div class="v">${p.context}</div>
+      </div>
+
+      <div class="cover-question">
+        <div class="label">Klinik Soru</div>
+        <div class="text">${p.question}</div>
+      </div>
+    </header>
+  `;
+
+  // Modules
+  modules.forEach(m => {
+    const a1 = ans(m.id, 'q1');
+    const a2 = ans(m.id, 'q2');
+    const complete = moduleComplete(m.id);
+    html += `
+      <section class="section">
+        <div class="section-header">
+          <div>
+            <div class="section-tag">Modül ${String(m.id).padStart(2,'0')}</div>
+            <div class="section-title">${m.name}</div>
+          </div>
+          <div class="section-status ${complete?'':'empty'}">${complete?'✓ tamam':'yanıtsız'}</div>
+        </div>
+        <div class="qa-block">
+          <div class="q"><span class="qnum">Q1</span><span>${substitute(m.q1)}</span></div>
+          <div class="a ${a1?'':'empty'}">${a1 ? escapeHtml(a1) : 'Henüz yanıt yok'}</div>
+        </div>
+        <div class="qa-block">
+          <div class="q"><span class="qnum">Q2</span><span>${substitute(m.q2)}</span></div>
+          <div class="a ${a2?'':'empty'}">${a2 ? escapeHtml(a2) : 'Henüz yanıt yok'}</div>
+        </div>
+      </section>
+    `;
+  });
+
+  // Kapanış
+  const kapDone = kapanisComplete();
+  html += `
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <div class="section-tag">Kapanış · Sentez</div>
+          <div class="section-title">Hastanın hikâyesi</div>
+        </div>
+        <div class="section-status ${kapDone?'':'empty'}">${kapDone?'✓ tamam':'yanıtsız'}</div>
+      </div>
+  `;
+  [1,2,3,4,5].forEach(i => {
+    const a = kap(i);
+    const isFree = (i === 5);
+    html += `
+      <div class="kapanis-block ${isFree?'free':''}">
+        <div class="q"><span class="qnum">${String(i).padStart(2,'0')}</span>${kapanisQuestions[i]}</div>
+        <div class="a ${a?'':'empty'}">${a ? escapeHtml(a) : 'Henüz yanıt yok'}</div>
+      </div>
+    `;
+  });
+  html += `</section>`;
+
+  // Özet
+  const cMod = completedModules();
+  const aQ = answeredQuestions();
+  html += `
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <div class="section-tag">Özet</div>
+          <div class="section-title">Seans istatistikleri</div>
+        </div>
+      </div>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="k">Tamamlanan modül</div>
+          <div class="v">${cMod} <span class="total">/ 7</span></div>
+        </div>
+        <div class="summary-card">
+          <div class="k">Yanıtlanan soru</div>
+          <div class="v">${aQ} <span class="total">/ 14</span></div>
+        </div>
+        <div class="summary-card">
+          <div class="k">Kapanış sentezi</div>
+          <div class="v">${kapDone?'Tamam':'Eksik'}</div>
+        </div>
+      </div>
+    </section>
+  `;
+
+  html += `
+    <div class="doc-footer">
+      <span class="left">VEKG Pratiği · v1 · klinik öğrenme portföyü</span>
+      <span>Oluşturuldu · ${genDate} · ${trTime}</span>
+    </div>
+  `;
+
+  document.getElementById('document').innerHTML = html;
+}
+
+// ============ ACTIONS ============
+function goEdit() {
+  if (isDemoMode) {
+    alert("Demo modunda — düzenleme için önce açılış akışından başlamalısın.");
+    return;
+  }
+  window.location.href = 'vekg_hub_practice_v1.html';
+}
+
+function downloadHTML() {
+  const doc = document.getElementById('document');
+  const styles = Array.from(document.styleSheets)
+    .map(s => { try { return Array.from(s.cssRules).map(r => r.cssText).join('\n'); } catch(e) { return ''; }})
+    .join('\n');
+  const fontLinks = `
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  `;
+  const s = activeState.student;
+  // Hocanın topladığı dosyalar karışmasın: numara + ad + soyad, yalnızca güvenli karakterler
+  const safe = x => String(x || '').trim().replace(/\s+/g, '_').replace(/[^0-9A-Za-zÇĞİÖŞÜçğıöşü_-]/g, '');
+  const fileName = `VEKG_Portfoy_${safe(s.numara)}_${safe(s.ad)}_${safe(s.soyad)}.html`;
+  const html = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>VEKG Portföy — ${escapeHtml(s.ad)} ${escapeHtml(s.soyad)}</title>${fontLinks}<style>${styles}</style></head><body><div class="document-wrap">${doc.outerHTML}</div></body></html>`;
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function resetSession() {
+  const ok = confirm("Tüm yanıtlar ve seçimler silinecek.\nYeni öğrenci için sıfırlamak istediğinden emin misin?");
+  if (ok) {
+    clearState();
+    window.location.href = 'vekg_hub_opening_v1.html';
+  }
+}
+
+// ============ INIT ============
+renderDocument();
+</script>
+
+</body>
+</html>

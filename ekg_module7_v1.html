@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="fonts/fonts.css">
+<title>VKG Simülatörü — Modül 7: 12 Derivasyon & 3 Düzlem</title>
+<style>
+:root {
+  --bg: #FAF8F3;
+  --surface: #FFFFFF;
+  --border: #E8E3D7;
+  --border-strong: #C8C0A8;
+  --text-primary: #2C2C2A;
+  --text-secondary: #6B6B65;
+  --text-muted: #9A9A92;
+  --accent: #6B2C1A;
+  --accent-light: #C97052;
+  --accent-bg: #FAECE7;
+  --total: #2E2C6B;
+  --total-light: #7F77DD;
+  --total-bg: #EEEDF8;
+  --grid: #F0EBE0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: 14px; line-height: 1.5;
+  padding: 24px;
+}
+.app { max-width: 1080px; margin: 0 auto; }
+
+header { margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+header h1 { font-family: 'Spectral', serif; font-weight: 500; font-size: 26px; letter-spacing: -0.01em; }
+header .sub { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+.changes {
+  margin-top: 10px; padding: 10px 14px;
+  background: var(--accent-bg); border-left: 3px solid var(--accent-light);
+  border-radius: 2px; font-size: 12.5px; color: var(--text-secondary);
+}
+.changes strong { color: var(--accent); font-family: 'Spectral', serif; font-style: italic; font-weight: 500; }
+.changes em { font-style: italic; color: var(--text-primary); }
+
+.controls {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+  padding: 12px 16px; display: flex; align-items: center; gap: 14px; margin-bottom: 12px;
+}
+button {
+  font-family: inherit; font-size: 13px; font-weight: 500;
+  padding: 7px 16px; background: var(--surface); color: var(--text-primary);
+  border: 1px solid var(--border-strong); border-radius: 3px;
+  cursor: pointer; transition: all 0.15s;
+}
+button:hover { background: var(--accent-bg); border-color: var(--accent-light); }
+button.primary { background: var(--accent); color: white; border-color: var(--accent); min-width: 96px; }
+button.primary:hover { background: var(--accent-light); border-color: var(--accent-light); }
+input[type=range] {
+  flex: 1; -webkit-appearance: none; appearance: none;
+  height: 4px; background: var(--border); border-radius: 2px; outline: none;
+}
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; background: var(--accent); border-radius: 50%; cursor: pointer; }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; background: var(--accent); border-radius: 50%; cursor: pointer; border: none; }
+.controls .speed-label { font-family: 'Spectral', serif; font-style: italic; color: var(--text-muted); font-size: 12px; margin-left: 4px; }
+input[type=range].speed-slider { flex: 0 0 72px; }
+.controls .speed-val { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--accent); font-weight: 500; min-width: 38px; }
+.time-display { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--text-secondary); min-width: 108px; text-align: right; font-feature-settings: "tnum"; }
+
+.stage {
+  background: var(--surface); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent); border-radius: 2px;
+  padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: var(--text-secondary);
+}
+.stage strong { color: var(--accent); font-weight: 500; font-family: 'Spectral', serif; font-size: 15px; font-style: italic; }
+
+.preset-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.preset-bar .title {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.preset-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.preset-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 7px 14px;
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s;
+  min-width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.preset-btn:hover { background: var(--accent-bg); border-color: var(--accent-light); }
+.preset-btn.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.preset-btn .ax {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.preset-btn.active .ax { color: rgba(255,255,255,0.78); }
+
+.clinical-note {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-light);
+  border-radius: 4px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+}
+.clinical-note .cn-title {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.clinical-note .cn-body {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+.clinical-note .cn-body strong { color: var(--text-primary); font-weight: 500; }
+.clinical-note .cn-body em { font-family: 'Spectral', serif; font-style: italic; color: var(--text-primary); }
+.clinical-note .cn-body sub { font-size: 0.78em; }
+
+.vcg-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+.pane { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 14px; }
+.pane h2 { font-family: 'Spectral', serif; font-weight: 500; font-size: 14px; }
+.pane .meta { font-size: 11px; color: var(--text-muted); margin: 2px 0 10px; font-style: italic; font-family: 'Spectral', serif; }
+.pane svg { display: block; width: 100%; height: auto; }
+.loop-legend {
+  display: flex; gap: 14px; margin-top: 8px; font-size: 11px;
+  font-family: 'IBM Plex Mono', monospace; color: var(--text-secondary);
+}
+.loop-legend span { display: flex; align-items: center; gap: 5px; }
+.loop-legend .chip { width: 18px; height: 3px; border-radius: 1px; }
+
+.ecg-section { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 16px; margin-bottom: 14px; }
+.ecg-section > h2 { font-family: 'Spectral', serif; font-weight: 500; font-size: 15px; }
+.ecg-section > .meta { font-size: 12px; color: var(--text-muted); margin: 2px 0 14px; font-style: italic; font-family: 'Spectral', serif; }
+.ecg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ecg-group-label {
+  font-size: 11px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 2px; display: inline-block; margin-bottom: 7px;
+}
+.ecg-group-label.f { background: var(--accent-bg); color: var(--accent); }
+.ecg-group-label.h { background: var(--total-bg); color: var(--total); }
+.ecg-canvas {
+  background-image:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: 18px 18px;
+  border: 1px solid var(--border); border-radius: 2px;
+}
+.ecg-canvas svg { display: block; width: 100%; height: auto; }
+
+.readout-bar {
+  display: flex; gap: 20px; flex-wrap: wrap;
+  padding: 10px 14px; border-radius: 3px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+  color: var(--text-secondary); font-feature-settings: "tnum";
+  background: var(--bg); margin-bottom: 16px;
+}
+.readout-bar strong { color: var(--text-primary); font-weight: 500; }
+.readout-bar .sep { color: var(--border-strong); }
+.readout-bar .note { color: var(--text-muted); font-family: 'Spectral', serif; font-style: italic; font-size: 11px; margin-left: auto; }
+
+.params { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+.params summary { padding: 14px 18px; cursor: pointer; font-family: 'Spectral', serif; font-weight: 500; font-style: italic; font-size: 14px; color: var(--text-secondary); list-style: none; display: flex; align-items: center; justify-content: space-between; user-select: none; transition: background 0.15s; }
+.params summary::-webkit-details-marker { display: none; }
+.params summary:hover { background: var(--accent-bg); }
+.params summary::after { content: "▸"; font-size: 11px; color: var(--text-muted); transition: transform 0.2s; font-style: normal; }
+.params[open] summary { border-bottom: 1px solid var(--border); }
+.params[open] summary::after { transform: rotate(90deg); }
+.params .hint { font-family: 'IBM Plex Sans', sans-serif; font-style: normal; font-size: 11px; color: var(--text-muted); font-weight: 400; margin-left: 8px; }
+.params .table-wrap { padding: 4px 18px 18px; }
+.params table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.params th { text-align: left; font-weight: 500; color: var(--text-secondary); padding: 6px 12px; border-bottom: 1px solid var(--border-strong); font-family: 'Spectral', serif; font-style: italic; }
+.params td { padding: 7px 12px; border-bottom: 1px solid var(--grid); font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--text-secondary); }
+.params td:first-child { font-family: 'IBM Plex Sans', sans-serif; font-weight: 500; color: var(--text-primary); font-size: 13px; }
+.params td:last-child { font-family: 'Spectral', serif; font-style: italic; }
+.params tr:last-child td { border-bottom: none; }
+.params .group-sep td { border-top: 1px solid var(--border-strong); padding-top: 10px; }
+.params .z-pos { color: var(--accent); font-weight: 500; }
+.params .z-neg { color: var(--total); font-weight: 500; }
+.params .z-zero { color: var(--text-muted); }
+.params .note {
+  margin-top: 10px; font-size: 12px; color: var(--text-muted);
+  font-style: italic; font-family: 'Spectral', serif;
+}
+
+footer { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-muted); text-align: center; font-family: 'Spectral', serif; font-style: italic; }
+
+/* ===== Telefon / dar ekran (≤760 px) ===== */
+@media (max-width: 760px) {
+  body { padding-left: 10px !important; padding-right: 10px !important; }
+  .controls, .playback { flex-wrap: wrap; gap: 8px 10px; }
+  .controls input[type=range]:not(.speed-slider), .playback .time-slider { flex: 1 1 100%; order: 5; }
+  .phase-indicator { flex-basis: 100%; }
+  table { display: block; overflow-x: auto; max-width: 100%; }
+  svg { max-width: 100%; height: auto; }
+  .vcg-row, .ecg-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <h1>Vektörel EKG Simülatörü — Modül 7
+    <span style="font-style:italic;color:var(--text-muted);font-size:18px">· 12 Derivasyon &amp; 3 Ortogonal Düzlem</span>
+  </h1>
+  <p class="sub">v4 çekirdek motor + Hz bileşeni · Frontal (I–aVF) · Horizontal (V₁–V₆) · Sagittal · 3 VKG düzlemi eşzamanlı</p>
+  <div class="changes">
+    <strong>Modül 7 yenilikleri:</strong> v4 motoru 3 boyuta genişletildi — her bölgeye anatomik bir Hz (anterior/posterior) bileşeni eklendi.
+    Prekordiyal derivasyonlar (V₁–V₆) bu bileşenden türetiliyor: <em>V(t) = Hx·vx + Hy·vy + Hz·vz</em>.
+    Frontal düzlem değerleri (uzuv derivasyonları ve frontal VKG) <strong>v4 kalibrasyonu korunarak</strong> değişmedi.
+    Üç ortogonal VKG döngüsü eşzamanlı animasyon gösteriyor.
+  </div>
+</header>
+
+<div class="controls">
+  <button id="playBtn" class="primary">▶  Oynat</button>
+  <button id="resetBtn">↺  Sıfırla</button>
+  <input type="range" id="slider" min="0" max="800" value="0" step="1"/>
+  <span class="time-display">t = <span id="tval">0</span> ms</span>
+  <span class="speed-label">Hız</span>
+  <input type="range" class="speed-slider" id="speedSlider" min="0.1" max="1" step="0.1" value="0.5"/>
+  <span class="speed-val"><span id="speedVal">0.50</span>×</span>
+</div>
+
+<div class="stage">Faz: <strong id="stageEl">Diastol (TP segmenti)</strong></div>
+
+<div class="preset-bar">
+  <div class="title">Klinik durum</div>
+  <div class="preset-row" id="preset-row"></div>
+</div>
+
+<div class="clinical-note" id="clinical-note">
+  <div class="cn-title" id="cn-title">Normal sinüs ritmi</div>
+  <div class="cn-body" id="cn-body"></div>
+</div>
+
+<div class="vcg-row">
+  <div class="pane">
+    <h2>Frontal Düzlem VKG</h2>
+    <div class="meta">Hx (sol ↔ sağ) × Hy (üst ↔ alt) — I, II, III, aVR, aVL, aVF</div>
+    <svg id="fVCG" viewBox="0 0 320 280" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="loop-legend">
+      <span><span class="chip" style="background:#D4826A"></span>P</span>
+      <span><span class="chip" style="background:#993C1D"></span>QRS</span>
+      <span><span class="chip" style="background:#534AB7"></span>T</span>
+    </div>
+  </div>
+  <div class="pane">
+    <h2>Horizontal Düzlem VKG</h2>
+    <div class="meta">Hx (sol ↔ sağ) × Hz (post. ↔ ant.) — V₁, V₂, V₃, V₄, V₅, V₆</div>
+    <svg id="hVCG" viewBox="0 0 320 280" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="loop-legend">
+      <span><span class="chip" style="background:#D4826A"></span>P</span>
+      <span><span class="chip" style="background:#993C1D"></span>QRS</span>
+      <span><span class="chip" style="background:#534AB7"></span>T</span>
+    </div>
+  </div>
+  <div class="pane">
+    <h2>Sagittal Düzlem VKG</h2>
+    <div class="meta">Hz (post. ↔ ant.) × Hy (üst ↔ alt) — lateral perspektif</div>
+    <svg id="sVCG" viewBox="0 0 320 280" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="loop-legend">
+      <span><span class="chip" style="background:#D4826A"></span>P</span>
+      <span><span class="chip" style="background:#993C1D"></span>QRS</span>
+      <span><span class="chip" style="background:#534AB7"></span>T</span>
+    </div>
+  </div>
+</div>
+
+<div class="ecg-section">
+  <h2>12 Derivasyon EKG</h2>
+  <div class="meta">V(t) = H⃗(t) · l̂<sub>derivasyon</sub> · Her grup kendi maksimum amplitüdüne göre normalize edilmiştir</div>
+  <div class="ecg-grid">
+    <div>
+      <div class="ecg-group-label f">Frontal Düzlem — I · II · III · aVR · aVL · aVF</div>
+      <div class="ecg-canvas">
+        <svg id="fECG" viewBox="0 0 505 212" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </div>
+    <div>
+      <div class="ecg-group-label h">Horizontal Düzlem — V₁ · V₂ · V₃ · V₄ · V₅ · V₆</div>
+      <div class="ecg-canvas">
+        <svg id="hECG" viewBox="0 0 505 212" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="readout-bar">
+  <span>Hx = <strong id="rhx">0.00</strong></span>
+  <span>Hy = <strong id="rhy">0.00</strong></span>
+  <span>Hz = <strong id="rhz">0.00</strong></span>
+  <span class="sep">|</span>
+  <span>|H<sub>xy</sub>| = <strong id="rmag">0.00</strong></span>
+  <span>α<sub>frontal</sub> = <strong id="rang">—</strong>°</span>
+  <span class="sep">|</span>
+  <span>|H<sub>3D</sub>| = <strong id="rmag3d">0.00</strong></span>
+  <span class="note">turuncu: depolarizasyon · mor: repolarizasyon</span>
+</div>
+
+<details class="params">
+  <summary>
+    <span>Bölge parametreleri <span class="hint">— v4 + Hz bileşeni · meraklı olanlar için referans</span></span>
+  </summary>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Bölge</th>
+        <th>t₀ (ms)</th>
+        <th>τ (ms)</th>
+        <th>Yön XY (°)</th>
+        <th>Hz</th>
+        <th>w</th>
+        <th>Prekordiyal etki</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Sağ atriyum (RA)</td><td>5</td><td>120</td><td>+75</td><td class="z-zero">0.00</td><td>0.165</td><td>—</td></tr>
+      <tr><td>Sol atriyum (LA)</td><td>35</td><td>110</td><td>+95</td><td class="z-zero">0.00</td><td>0.137</td><td>—</td></tr>
+      <tr class="group-sep">
+        <td>Septum (S)</td><td>195</td><td>25</td><td>−130</td><td class="z-pos">+0.20</td><td>0.20</td><td>V₁ ilk r dalgası ↑</td></tr>
+      <tr><td>Sağ ventrikül (RV)</td><td>200</td><td>45</td><td>+95</td><td class="z-pos">+0.25</td><td>0.45</td><td>V₁–V₃ anterior katkı</td></tr>
+      <tr><td>LV apeks (LVA)</td><td>210</td><td>45</td><td>+65</td><td class="z-pos">+0.12</td><td>0.85</td><td>V₃–V₄ R zirvesi</td></tr>
+      <tr><td>LV mid (LVM)</td><td>225</td><td>45</td><td>+20</td><td class="z-neg">−0.08</td><td>0.55</td><td>geçiş zonu</td></tr>
+      <tr><td>LV bazal (LVB)</td><td>245</td><td>42</td><td>−30</td><td class="z-neg">−0.18</td><td>0.40</td><td>V₁–V₂ derin S</td></tr>
+      <tr class="group-sep">
+        <td>LV posterior (LVP)</td><td>265</td><td>35</td><td>−80</td><td class="z-neg">−0.16</td><td>0.20</td><td>S tepesi / J noktası</td></tr>
+      <tr><td>T erken (T1)</td><td>380</td><td>220</td><td>+75</td><td class="z-neg">−0.03</td><td>0.185</td><td>V₁ T hafif negatif</td></tr>
+      <tr><td>T geç (T2)</td><td>415</td><td>200</td><td>+50</td><td class="z-neg">−0.03</td><td>0.165</td><td>V₁ T hafif negatif</td></tr>
+    </tbody>
+  </table>
+  <p class="note">
+    XY yönleri v4 kalibrasyonuyla özdeş (QRS 93 ms, Q/R Lead I 0.21, T/R 0.28 korundu).
+    Hz bileşeni fizyolojik: septum ve sağ ventrikül anteriora, LV bazal ve posterior duvarlar arkaya yönelir.
+    Repolarizasyon T loop'u hafif posteriora kayar (T₁/T₂ Hz: −0.03) → V₁'de T dalgasının normal hafif-negatif eğilimini doğal olarak üretir.
+  </p>
+  </div>
+</details>
+
+<footer>Akdeniz Üniversitesi Tıp Fakültesi · EKG Temelleri ve Einthoven Üçgeni · Modül 7 v1</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ============================================================
+  // 3D BÖLGESEL KAYNAK MODELİ — v4 + Hz bileşeni
+  // x = hastanın solu (+), y = inferior/kaudal (+), z = anterior (+)
+  // ============================================================
+  const REGIONS = [
+    { id:'RA',  t0:5,   tau:120, w:0.165, dXY: 75,  dZ: 0.00 },
+    { id:'LA',  t0:35,  tau:110, w:0.137, dXY: 95,  dZ: 0.00 },
+    { id:'S',   t0:195, tau:25,  w:0.20,  dXY:-130, dZ: 0.20 },
+    { id:'RV',  t0:200, tau:45,  w:0.45,  dXY: 95,  dZ: 0.25 },
+    { id:'LVA', t0:210, tau:45,  w:0.85,  dXY: 65,  dZ: 0.12 },
+    { id:'LVM', t0:225, tau:45,  w:0.55,  dXY: 20,  dZ:-0.08 },
+    { id:'LVB', t0:245, tau:42,  w:0.40,  dXY:-30,  dZ:-0.18 },
+    { id:'LVP', t0:265, tau:35,  w:0.20,  dXY:-80,  dZ:-0.16 },
+    { id:'T1',  t0:380, tau:220, w:0.185, dXY: 75,  dZ:-0.03 },
+    { id:'T2',  t0:415, tau:200, w:0.165, dXY: 50,  dZ:-0.03 }
+  ];
+  const CYCLE = 800;
+
+  function env(t, t0, tau) {
+    if (t < t0 || t > t0 + tau) return 0;
+    const s = Math.sin(Math.PI * (t - t0) / tau);
+    return s * s;
+  }
+
+  function dip(t, mods) {
+    let hx = 0, hy = 0, hz = 0;
+    for (const r of REGIONS) {
+      const m = (mods && mods[r.id]) || null;
+      const w = m && m.w !== undefined ? m.w * r.w : r.w;
+      const dXY = m && m.dir !== undefined ? m.dir : r.dXY;
+      const g = env(t, r.t0, r.tau);
+      const rad = dXY * Math.PI / 180;
+      hx += w * Math.cos(rad) * g;
+      hy += w * Math.sin(rad) * g;
+      hz += w * r.dZ * g;
+    }
+    return { hx, hy, hz };
+  }
+
+  // ============================================================
+  // 12 DERİVASYON — yön vektörleri [vx, vy, vz]
+  // ============================================================
+  const LD_F = [
+    { nm:'I',   v:[ 1.000, 0.000, 0.000], ang:   0, col:'#8B6914' },
+    { nm:'II',  v:[ 0.500, 0.866, 0.000], ang:  60, col:'#993C1D' },
+    { nm:'III', v:[-0.500, 0.866, 0.000], ang: 120, col:'#4A6B3A' },
+    { nm:'aVR', v:[-0.866,-0.500, 0.000], ang:-150, col:'#9B4428' },
+    { nm:'aVL', v:[ 0.866,-0.500, 0.000], ang: -30, col:'#5A7A3A' },
+    { nm:'aVF', v:[ 0.000, 1.000, 0.000], ang:  90, col:'#7A5A14' }
+  ];
+  const LD_H = [
+    { nm:'V₁', v:[-0.500, 0, 0.866], col:'#3D2C8B' },
+    { nm:'V₂', v:[ 0.100, 0, 0.995], col:'#2E4A9B' },
+    { nm:'V₃', v:[ 0.600, 0, 0.800], col:'#2A6B9B' },
+    { nm:'V₄', v:[ 0.866, 0, 0.500], col:'#2A7A8B' },
+    { nm:'V₅', v:[ 0.966, 0, 0.259], col:'#1A7B7B' },
+    { nm:'V₆', v:[ 1.000, 0, 0.000], col:'#1A6B5B' }
+  ];
+
+  function project(hx, hy, hz, v) { return hx*v[0] + hy*v[1] + hz*v[2]; }
+
+  // ============================================================
+  // VERİ ÖN HESAPLAMA
+  // ============================================================
+  const N = 401, DT = CYCLE / (N - 1);
+  const AHX = new Array(N), AHY = new Array(N), AHZ = new Array(N);
+  const TR_F = LD_F.map(() => new Array(N));
+  const TR_H = LD_H.map(() => new Array(N));
+
+  // Tüm zaman noktaları için dipol ve derivasyon izlerini yeniden hesapla.
+  // Y-ölçekleri (YSF, YSH) Normal preset'in maks. genliğine SABİTLENİR; bu sayede
+  // patolojiler arasındaki amplitüd farkları görsel olarak okunabilir kalır.
+  function recompute(mods) {
+    for (let j = 0; j < N; j++) {
+      const t = j * DT;
+      const { hx, hy, hz } = dip(t, mods);
+      AHX[j] = hx; AHY[j] = hy; AHZ[j] = hz;
+      for (let i = 0; i < LD_F.length; i++) TR_F[i][j] = project(hx, hy, hz, LD_F[i].v);
+      for (let i = 0; i < LD_H.length; i++) TR_H[i][j] = project(hx, hy, hz, LD_H[i].v);
+    }
+  }
+
+  // İlk hesaplama: Normal (mods'suz) → Y-ölçek kalibrasyonu için baz
+  recompute(null);
+  let maxF = 0, maxH = 0;
+  TR_F.forEach(tr => tr.forEach(v => { if (Math.abs(v) > maxF) maxF = Math.abs(v); }));
+  TR_H.forEach(tr => tr.forEach(v => { if (Math.abs(v) > maxH) maxH = Math.abs(v); }));
+  const YSF = 13.5 / maxF;
+  const YSH = 13.5 / maxH;
+
+  // ============================================================
+  // VKG DÖNGÜ SEGMENTLERİ
+  // ============================================================
+  const PH_COL = { P: '#D4826A', QRS: '#993C1D', T: '#534AB7', iso: '#C8C0A8' };
+  const PH_W   = { P: 1.8, QRS: 2.8, T: 2.0, iso: 0.7 };
+  const PH_OP  = { P: 0.80, QRS: 0.85, T: 0.80, iso: 0.25 };
+
+  function phName(t) {
+    if (t >= 5   && t < 145) return 'P';
+    if (t >= 195 && t < 305) return 'QRS';
+    if (t >= 380 && t < 615) return 'T';
+    return 'iso';
+  }
+
+  function buildSegs(panelFn) {
+    const segs = [];
+    let curPh = null, curD = '';
+    for (let j = 0; j < N; j++) {
+      const t = j * DT;
+      const ph = phName(t);
+      const pt = panelFn(AHX[j], AHY[j], AHZ[j]);
+      if (ph !== curPh) {
+        if (curPh !== null) segs.push({ d: curD, ph: curPh });
+        curPh = ph;
+        curD = 'M' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1);
+      } else {
+        curD += 'L' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1);
+      }
+    }
+    if (curPh !== null) segs.push({ d: curD, ph: curPh });
+    return segs;
+  }
+
+  // VKG panel sabitleri
+  const VCX = 160, VCY = 145, VSC = 80;
+  const fPanel = (x, y, z) => ({ x: VCX + x * VSC, y: VCY + y * VSC });
+  const hPanel = (x, y, z) => ({ x: VCX + x * VSC, y: VCY - z * VSC });
+  const sPanel = (x, y, z) => ({ x: VCX + z * VSC, y: VCY + y * VSC });
+
+  let fSegs = buildSegs(fPanel);
+  let hSegs = buildSegs(hPanel);
+  let sSegs = buildSegs(sPanel);
+
+  // ============================================================
+  // SVG YARDIMCILARI
+  // ============================================================
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS(NS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  function svgText(parent, x, y, text, opts) {
+    opts = opts || {};
+    const t = svgEl('text', {
+      x, y,
+      'text-anchor': opts.anchor || 'middle',
+      'font-size': opts.size || '11',
+      'font-family': opts.font || 'IBM Plex Sans, sans-serif',
+      'font-style': opts.italic ? 'italic' : 'normal',
+      'font-weight': opts.weight || '400',
+      fill: opts.fill || '#9A9A92',
+      opacity: opts.opacity || '1'
+    });
+    t.textContent = text;
+    parent.appendChild(t);
+    return t;
+  }
+
+  function addMarker(svg, id, col) {
+    let defs = svg.querySelector('defs');
+    if (!defs) {
+      defs = svgEl('defs', {});
+      svg.insertBefore(defs, svg.firstChild);
+    }
+    const m = svgEl('marker', {
+      id, viewBox: '0 0 10 10', refX: '7', refY: '5',
+      markerWidth: '4', markerHeight: '4', orient: 'auto-start-reverse'
+    });
+    m.appendChild(svgEl('path', {
+      d: 'M2 1L8 5L2 9', fill: 'none', stroke: col,
+      'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+    }));
+    defs.appendChild(m);
+  }
+
+  // ============================================================
+  // VKG PANEL İNŞASI
+  // ============================================================
+  function buildVCGPanel(svgId, segs, axes, dirLabels) {
+    const svg = document.getElementById(svgId);
+    const mid = svgId + '-m';
+    addMarker(svg, mid, '#2E2C6B');
+
+    // Arka plan referans halkalar (0.5 mV ve 1.0 mV)
+    [[40, '0.5'], [80, '1.0']].forEach(([r, label]) => {
+      svg.appendChild(svgEl('circle', {
+        cx: VCX, cy: VCY, r,
+        fill: 'none', stroke: '#E0DBD0',
+        'stroke-width': '0.5', 'stroke-dasharray': '2 3'
+      }));
+      svgText(svg, VCX + 3, VCY - r - 2, label + ' mV', {
+        size: '8.5', font: 'IBM Plex Mono, monospace',
+        fill: '#B8B0A0', anchor: 'start'
+      });
+    });
+
+    // Eksen çizgileri ve etiketler
+    for (const ax of axes) {
+      const { dx, dy, label, col } = ax;
+      // Negatif yarı (kesik, soluk)
+      svg.appendChild(svgEl('line', {
+        x1: VCX, y1: VCY,
+        x2: (VCX - dx * 70).toFixed(1), y2: (VCY - dy * 70).toFixed(1),
+        stroke: col, 'stroke-width': '0.5',
+        'stroke-dasharray': '2 3', opacity: '0.45'
+      }));
+      // Pozitif yarı
+      svg.appendChild(svgEl('line', {
+        x1: VCX, y1: VCY,
+        x2: (VCX + dx * 100).toFixed(1), y2: (VCY + dy * 100).toFixed(1),
+        stroke: col, 'stroke-width': '0.7', opacity: '0.75'
+      }));
+      // Etiket
+      svgText(svg, VCX + dx * 113, VCY + dy * 113 + 4, label, {
+        size: '11', font: 'Spectral, serif', italic: true,
+        weight: '500', fill: col, opacity: '0.9'
+      });
+    }
+
+    // Yön etiketleri
+    for (const dl of dirLabels) {
+      svgText(svg, dl.x, dl.y, dl.t, {
+        size: '9.5', fill: '#B8B0A0', anchor: dl.a || 'middle',
+        italic: true, font: 'Spectral, serif'
+      });
+    }
+
+    // Döngü yolları
+    for (const seg of segs) {
+      svg.appendChild(svgEl('path', {
+        d: seg.d, fill: 'none',
+        stroke: PH_COL[seg.ph], 'stroke-width': PH_W[seg.ph],
+        opacity: PH_OP[seg.ph], 'stroke-linejoin': 'round'
+      }));
+    }
+
+    // Orijin
+    svg.appendChild(svgEl('circle', { cx: VCX, cy: VCY, r: 3, fill: '#2E2C6B' }));
+
+    // Canlı vektör
+    const arr = svgEl('line', {
+      x1: VCX, y1: VCY, x2: VCX, y2: VCY,
+      stroke: '#2E2C6B', 'stroke-width': '2.8',
+      'stroke-linecap': 'round', 'marker-end': 'url(#' + mid + ')'
+    });
+    arr.id = svgId + '-arr';
+    svg.appendChild(arr);
+
+    const dot = svgEl('circle', {
+      cx: VCX, cy: VCY, r: 4.5,
+      fill: '#2E2C6B', opacity: '0.9'
+    });
+    dot.id = svgId + '-dot';
+    svg.appendChild(dot);
+  }
+
+  // Eksenler ve etiketler — preset'ten bağımsız, bir defa hesaplanır
+  const fAxes = LD_F.map(l => {
+    const rad = l.ang * Math.PI / 180;
+    return { dx: Math.cos(rad), dy: Math.sin(rad), label: l.nm, col: l.col };
+  });
+  const hAxes = LD_H.map(l => ({
+    dx: l.v[0], dy: -l.v[2], label: l.nm, col: l.col
+  }));
+  const sAxes = [
+    { dx: 1,  dy: 0, label: 'V₂~', col: '#2E4A9B' },
+    { dx: 0,  dy: 1, label: 'aVF', col: '#7A5A14' },
+    { dx: 0,  dy: -1, label: '−aVF', col: '#9A9A92' }
+  ];
+  const fDirLabels = [
+    { x: VCX, y: 13, t: '↑ üst (kranyal)' },
+    { x: VCX, y: 275, t: '↓ alt (kaudal)' },
+    { x: 8, y: VCY + 4, t: 'sağ', a: 'start' },
+    { x: 312, y: VCY + 4, t: 'sol', a: 'end' }
+  ];
+  const hDirLabels = [
+    { x: VCX, y: 13, t: '↑ anterior' },
+    { x: VCX, y: 275, t: '↓ posterior' },
+    { x: 8, y: VCY + 4, t: 'sağ', a: 'start' },
+    { x: 312, y: VCY + 4, t: 'sol', a: 'end' }
+  ];
+  const sDirLabels = [
+    { x: VCX, y: 13, t: '↑ üst (kranyal)' },
+    { x: VCX, y: 275, t: '↓ alt (kaudal)' },
+    { x: 8, y: VCY + 4, t: 'post.', a: 'start' },
+    { x: 312, y: VCY + 4, t: 'ant.', a: 'end' }
+  ];
+
+  function clearSvg(id) {
+    const svg = document.getElementById(id);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+  }
+
+  function buildAllVCG() {
+    buildVCGPanel('fVCG', fSegs, fAxes, fDirLabels);
+    buildVCGPanel('hVCG', hSegs, hAxes, hDirLabels);
+    buildVCGPanel('sVCG', sSegs, sAxes, sDirLabels);
+  }
+
+  buildAllVCG();
+
+  // ============================================================
+  // EKG PANEL İNŞASI
+  // ============================================================
+  const PADL = 42, PADR = 8;
+  const ECG_W = 505;
+  const TW = ECG_W - PADL - PADR;
+  const LBASE = [25, 57, 89, 121, 153, 185];
+
+  function buildECGPanel(svgId, leads, traces, yScale) {
+    const svg = document.getElementById(svgId);
+
+    for (let i = 0; i < leads.length; i++) {
+      const yb = LBASE[i];
+
+      // Baseline
+      svg.appendChild(svgEl('line', {
+        x1: PADL, y1: yb, x2: ECG_W - PADR, y2: yb,
+        stroke: '#C8C0A8', 'stroke-width': '0.4'
+      }));
+
+      // Lead etiketi
+      svgText(svg, PADL - 6, yb + 4, leads[i].nm, {
+        size: '12.5', anchor: 'end',
+        font: 'Spectral, serif', italic: true,
+        weight: '500', fill: leads[i].col
+      });
+
+      // İz
+      let d = '';
+      for (let j = 0; j < N; j++) {
+        const x = PADL + (j / (N - 1)) * TW;
+        const y = yb - traces[i][j] * yScale;
+        d += (j === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+      }
+      svg.appendChild(svgEl('path', {
+        d, fill: 'none', stroke: leads[i].col,
+        'stroke-width': '1.5', 'stroke-linejoin': 'round'
+      }));
+    }
+
+    // Cursor
+    const cur = svgEl('line', {
+      x1: PADL, y1: 8, x2: PADL, y2: 202,
+      stroke: '#2E2C6B', 'stroke-width': '1.2', opacity: '0.55'
+    });
+    cur.id = svgId + '-cur';
+    svg.appendChild(cur);
+  }
+
+  function buildAllECG() {
+    buildECGPanel('fECG', LD_F, TR_F, YSF);
+    buildECGPanel('hECG', LD_H, TR_H, YSH);
+  }
+
+  buildAllECG();
+
+  // ============================================================
+  // KLİNİK DURUM PRESET'LERİ (M5/M6 ile aynı mods)
+  // ============================================================
+  const PRESETS = [
+    {
+      id:'normal', label:'Normal', target:'+41°',
+      mods:null,
+      title:'Normal sinüs ritmi',
+      body:`Sağlıklı yetişkin. Frontal QRS loop'u sol ventriküle ağırlık verecek şekilde aşağı-sola yönleniyor (normal aks). Horizontal düzlemde V<sub>1</sub>-V<sub>2</sub>'de küçük R, V<sub>5</sub>-V<sub>6</sub>'da baskın R — <strong>geçiş zonu V<sub>3</sub>-V<sub>4</sub>'tedir</strong>. T loop'u QRS ile aynı yönde: konkordans korunmuş.`
+    },
+    {
+      id:'lad', label:'LAD', target:'−38°',
+      mods:{ RV:{w:0.2}, LVA:{w:0.1}, LVM:{w:0.2}, LVB:{w:3.5}, LVP:{w:3.0} },
+      title:'Sol aks sapması — Sol ön fasiküler blok',
+      body:`Sol ön fasikül iletim bozukluğu. LV apikal/mid-anterior depolarizasyon zayıflamış; bazal/posterior duvar baskın hale geliyor. Frontal: QRS yukarı-sola eğilir (LAD). Horizontal: <strong>geçiş zonu V<sub>5</sub>'e kayar</strong> — anterior bölgelerden katkı azaldığı için V<sub>3</sub>-V<sub>4</sub>'te R hâlâ küçük. T loop'u korunduğu için QRS-T açısı genişler (diskordans).`
+    },
+    {
+      id:'rad', label:'RAD', target:'+101°',
+      mods:{ RV:{w:3.5,dir:120}, LVA:{w:0.3}, LVM:{w:0.3} },
+      title:'Sağ aks sapması — Sağ ventrikül hipertrofisi',
+      body:`Kronik basınç yükü (pulmoner hipertansiyon, KOAH). RV kütlesi artmış. Frontal: QRS aşağı-sağa eğilir, en büyük loop. Horizontal: <strong>V<sub>1</sub>'de R baskın</strong> (Rs ya da R yapısı), V<sub>5</sub>-V<sub>6</sub>'da derin S — klasik RVH imzası. T loop'u korunur, QRS-T konkordansı sürer.`
+    },
+    {
+      id:'mi', label:'MI', target:'−36°',
+      mods:{ LVA:{w:0}, LVM:{w:0.1}, LVB:{w:1.4}, LVP:{w:3.0} },
+      title:'Geçirilmiş ön yüz miyokard enfarktüsü',
+      body:`Aylar önce yaşanan ön yüz transmural enfarkt. LV apeksi (LVA) elektrik üretmez (kas ölü); LV mid-anterior (LVM) kısmi etkilenmiş. Bazal ve posterior duvar telafi edici remodeling ile baskınlaşmış. Frontal: vektör küçülmüş + sola kaymış. Horizontal: <strong>V<sub>2</sub>-V<sub>4</sub>'te R dalgası yaklaşık yarıya iner</strong> — anterior elektriksel pencerenin sustuğu yer. V<sub>1</sub> (septal başlangıç) değişmez, V<sub>5</sub>-V<sub>6</sub> görece korunur. <em>Not: Gerçek EKG'de görülen patolojik Q dalgası bu modelde ayrıca canlandırılmaz; burada imza R kaybıdır.</em>`
+    },
+    {
+      id:'extreme', label:'Ekstrem', target:'−118°',
+      mods:{ RV:{w:0.1}, LVA:{w:1,dir:-130}, LVM:{w:0.1}, LVB:{w:0.1}, LVP:{w:1.5} },
+      title:'Ekstrem aks — Ventriküler erken atım (PVC, apikal ektopik odak)',
+      body:`Tek bir ventriküler erken atım (PVC): uyarı LV apeksindeki ektopik odaktan çıkıp retrograd yayılıyor (apekstan bazise). Frontal: QRS loop'u <strong>yönü ters döner</strong> (CW), küçülür, yukarı-sola yerleşir. Horizontal: tipik R progresyonu bozulur; V<sub>1</sub>-V<sub>6</sub>'da geniş, alışılmadık QRS morfolojisi. T loop'u QRS'ye karşıt yönde — tam diskordans.`
+    }
+  ];
+
+  let currentPreset = PRESETS[0];
+
+  function rebuildAllPanels() {
+    // VCG segs'leri yeniden hesapla
+    fSegs = buildSegs(fPanel);
+    hSegs = buildSegs(hPanel);
+    sSegs = buildSegs(sPanel);
+    // Tüm panelleri temizle ve yeniden çiz
+    ['fVCG', 'hVCG', 'sVCG', 'fECG', 'hECG'].forEach(clearSvg);
+    buildAllVCG();
+    buildAllECG();
+  }
+
+  function selectPreset(p) {
+    currentPreset = p;
+    recompute(p.mods);
+    rebuildAllPanels();
+    // Klinik not panelini güncelle
+    document.getElementById('cn-title').textContent = p.title;
+    document.getElementById('cn-body').innerHTML = p.body;
+    // Buton aktif durumu
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    const btn = document.getElementById('btn-' + p.id);
+    if (btn) btn.classList.add('active');
+    // O anki t için anlık güncelleme (cursor, vektör vb.)
+    update(currentT);
+  }
+
+  // ============================================================
+  // GÜNCELLEME & ANİMASYON
+  // ============================================================
+  const tvalEl = document.getElementById('tval');
+  const stageEl = document.getElementById('stageEl');
+  const rhxEl = document.getElementById('rhx');
+  const rhyEl = document.getElementById('rhy');
+  const rhzEl = document.getElementById('rhz');
+  const rmagEl = document.getElementById('rmag');
+  const rmag3dEl = document.getElementById('rmag3d');
+  const rangEl = document.getElementById('rang');
+  const sliderEl = document.getElementById('slider');
+
+  function stageName(t) {
+    if (t < 5)   return 'Diastol (TP segmenti)';
+    if (t < 145) return 'P dalgası — atriyal depolarizasyon';
+    if (t < 195) return 'PR segmenti — AV nod gecikmesi';
+    if (t < 230) return 'QRS — septum + sağ ventrikül';
+    if (t < 265) return 'QRS — sol ventrikül apeks & mid';
+    if (t < 305) return 'QRS — sol ventrikül bazal & posterior';
+    if (t < 380) return 'ST segmenti';
+    if (t < 615) return 'T dalgası — ventriküler repolarizasyon';
+    return 'Diastol (TP segmenti)';
+  }
+
+  function setVCGCursor(id, pt) {
+    document.getElementById(id + '-arr').setAttribute('x2', pt.x.toFixed(1));
+    document.getElementById(id + '-arr').setAttribute('y2', pt.y.toFixed(1));
+    document.getElementById(id + '-dot').setAttribute('cx', pt.x.toFixed(1));
+    document.getElementById(id + '-dot').setAttribute('cy', pt.y.toFixed(1));
+  }
+
+  function update(t) {
+    const { hx, hy, hz } = dip(t, currentPreset.mods);
+
+    setVCGCursor('fVCG', fPanel(hx, hy, hz));
+    setVCGCursor('hVCG', hPanel(hx, hy, hz));
+    setVCGCursor('sVCG', sPanel(hx, hy, hz));
+
+    const cx = (PADL + (t / CYCLE) * TW).toFixed(1);
+    document.getElementById('fECG-cur').setAttribute('x1', cx);
+    document.getElementById('fECG-cur').setAttribute('x2', cx);
+    document.getElementById('hECG-cur').setAttribute('x1', cx);
+    document.getElementById('hECG-cur').setAttribute('x2', cx);
+
+    rhxEl.textContent = hx.toFixed(2);
+    rhyEl.textContent = hy.toFixed(2);
+    rhzEl.textContent = hz.toFixed(2);
+    const magXY = Math.sqrt(hx * hx + hy * hy);
+    const mag3D = Math.sqrt(hx * hx + hy * hy + hz * hz);
+    rmagEl.textContent = magXY.toFixed(2);
+    rmag3dEl.textContent = mag3D.toFixed(2);
+    rangEl.textContent = magXY > 0.02 ? Math.round(Math.atan2(hy, hx) * 180 / Math.PI) : '—';
+    tvalEl.textContent = Math.round(t);
+    stageEl.textContent = stageName(t);
+  }
+
+  let currentT = 0, playing = false, lastTs = 0;
+  const playBtn = document.getElementById('playBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  playBtn.addEventListener('click', () => {
+    playing = !playing;
+    playBtn.textContent = playing ? '⏸  Durdur' : '▶  Oynat';
+    lastTs = 0;
+  });
+  resetBtn.addEventListener('click', () => {
+    currentT = 0; lastTs = 0; sliderEl.value = 0; update(0);
+  });
+  sliderEl.addEventListener('input', e => {
+    currentT = Number(e.target.value); lastTs = 0; update(currentT);
+  });
+
+  let speed = 0.5;
+  const speedSlider = document.getElementById('speedSlider');
+  speedSlider.addEventListener('input', e => {
+    speed = Number(e.target.value);
+    document.getElementById('speedVal').textContent = speed.toFixed(2);
+  });
+
+  function tick(ts) {
+    if (playing) {
+      if (lastTs) {
+        currentT += (ts - lastTs) * speed;
+        if (currentT > CYCLE) currentT -= CYCLE;
+        sliderEl.value = currentT;
+        update(currentT);
+      }
+      lastTs = ts;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // ============================================================
+  // PRESET BUTONLARI VE BAŞLATMA
+  // ============================================================
+  const presetRow = document.getElementById('preset-row');
+  PRESETS.forEach((p, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'preset-btn' + (idx === 0 ? ' active' : '');
+    btn.id = 'btn-' + p.id;
+    btn.innerHTML = `${p.label}<span class="ax">${p.target}</span>`;
+    btn.addEventListener('click', () => selectPreset(p));
+    presetRow.appendChild(btn);
+  });
+
+  // İlk klinik not metnini yerleştir (paneller zaten Normal ile dolu)
+  document.getElementById('cn-title').textContent = PRESETS[0].title;
+  document.getElementById('cn-body').innerHTML = PRESETS[0].body;
+
+  update(0);
+
+  // Pratik portalından gelindiyse hastanın klinik durumuyla aç
+  const urlDurum = new URLSearchParams(location.search).get('durum');
+  const urlPreset = PRESETS.find(p => p.id === urlDurum);
+  if (urlPreset) selectPreset(urlPreset);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

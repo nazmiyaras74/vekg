@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="fonts/fonts.css">
+<title>VEKG Pratiği — Açılış</title>
+<style>
+:root {
+  --bg: #FAF8F3;
+  --surface: #FFFFFF;
+  --surface-alt: #F5F1E6;
+  --border: #E8E3D7;
+  --border-strong: #C8C0A8;
+  --text-primary: #2C2C2A;
+  --text-secondary: #6B6B65;
+  --text-muted: #9A9A92;
+  --accent: #6B2C1A;
+  --accent-light: #C97052;
+  --accent-bg: #FAECE7;
+  --total: #2E2C6B;
+  --depol: #993C1D;
+  --repol: #534AB7;
+  --hint-bg: #FFF8E5;
+  --hint-border: #E8D89C;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top frame */
+.frame-top {
+  padding: 18px 32px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  background: var(--surface);
+}
+.brand {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 17px;
+  color: var(--text-primary);
+}
+.brand .sub {
+  font-style: italic;
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  margin-left: 10px;
+  text-transform: uppercase;
+}
+.frame-step {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.frame-step b {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* Stage */
+.stage {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px 28px 60px;
+}
+
+.screen {
+  display: none;
+  width: 100%;
+  max-width: 720px;
+  animation: fadeIn 0.32s cubic-bezier(.2,.7,.3,1);
+}
+.screen.active { display: block; }
+.screen.wide { max-width: 880px; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.screen-tag {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.screen-title {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 32px;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+.screen-sub {
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.65;
+  margin-bottom: 32px;
+  max-width: 620px;
+}
+
+/* Welcome */
+.welcome-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 22px 26px;
+  margin-bottom: 28px;
+}
+.welcome-block h3 {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--accent);
+  margin-bottom: 14px;
+  letter-spacing: 0.02em;
+}
+.module-list {
+  list-style: none;
+  padding: 0;
+  column-count: 2;
+  column-gap: 28px;
+}
+.module-list li {
+  display: flex;
+  gap: 12px;
+  padding: 5px 0;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  break-inside: avoid;
+}
+.module-list li .num {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 12px;
+  min-width: 24px;
+}
+
+/* Form */
+.form-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 24px 26px 22px;
+  margin-bottom: 28px;
+}
+.form-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.form-row:last-child { margin-bottom: 0; }
+.form-field { flex: 1; }
+.form-field.half { flex: 0 0 50%; }
+.form-field label {
+  display: block;
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 11.5px;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 7px;
+}
+.form-field input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 14px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.form-field input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+}
+.form-field input::placeholder {
+  color: var(--text-muted);
+}
+
+/* Scenario cards */
+.cards-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.scenario-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 18px 20px 16px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  position: relative;
+}
+.scenario-card:hover {
+  border-color: var(--accent-light);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(107, 44, 26, 0.07);
+}
+.scenario-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.scenario-card.selected::after {
+  content: "✓";
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  font-size: 16px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.scenario-card .head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+.scenario-card.selected .head {
+  border-color: var(--accent-light);
+}
+.scenario-card .name {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 19px;
+  color: var(--text-primary);
+}
+.scenario-card .demographics {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+.scenario-card .body {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin-bottom: 10px;
+}
+.scenario-card .observation {
+  font-size: 12.5px;
+  color: var(--text-primary);
+  background: var(--surface-alt);
+  padding: 9px 11px;
+  border-radius: 2px;
+  margin-bottom: 9px;
+  line-height: 1.5;
+}
+.scenario-card.selected .observation {
+  background: rgba(255,255,255,0.55);
+}
+.scenario-card .observation::before {
+  content: "EKG · ";
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  color: var(--accent);
+  font-weight: 500;
+}
+.scenario-card .hint {
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--hint-bg);
+  border-left: 2px solid var(--hint-border);
+  padding: 8px 11px;
+  border-radius: 2px;
+  line-height: 1.5;
+}
+.scenario-card .hint::before {
+  content: "İpucu — ";
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* Confirmation */
+.confirm-card {
+  background: var(--surface);
+  border: 1px solid var(--accent-light);
+  border-left: 4px solid var(--accent);
+  border-radius: 4px;
+  padding: 26px 28px;
+  margin-bottom: 24px;
+}
+.confirm-card .patient-tag {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.confirm-card .patient-name {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 26px;
+  margin-bottom: 14px;
+}
+.confirm-card .patient-data {
+  display: flex;
+  gap: 26px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.confirm-card .patient-data b {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.confirm-card .recap {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+.what-next {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  text-align: center;
+  margin-bottom: 26px;
+}
+.what-next b {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* Buttons */
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.actions .left { display: flex; gap: 10px; }
+.actions .right { display: flex; gap: 10px; }
+.btn {
+  padding: 11px 22px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.01em;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--surface);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--depol);
+}
+.btn-primary:disabled {
+  background: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-strong);
+}
+.btn-ghost:hover {
+  border-color: var(--accent-light);
+  color: var(--accent);
+}
+
+/* Devam eden seans kartı */
+.resume-card {
+  display: none;
+  margin: 0 0 22px;
+  padding: 16px 18px;
+  background: #FFF8E5;
+  border: 1px solid #E8D89C;
+  border-left: 3px solid var(--accent);
+  border-radius: 3px;
+}
+.resume-card.show { display: block; }
+.resume-card h3 {
+  font-family: 'Spectral', Georgia, serif;
+  font-weight: 500;
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+.resume-card p { font-size: 13.5px; color: #5A5A54; margin-bottom: 12px; line-height: 1.55; }
+.resume-card .row { display: flex; gap: 10px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<div class="frame-top">
+  <div class="brand">VEKG Pratiği <span class="sub">Vektörel EKG Simülatörü</span></div>
+  <div class="frame-step">Adım <b id="stepNum">1</b> / 4 · <span id="stepLabel">Hoş geldin</span></div>
+</div>
+
+<div class="stage">
+
+  <!-- Screen 1: Welcome -->
+  <section class="screen active" id="screen1">
+    <div class="screen-tag">Akdeniz Üniversitesi · Tıp Fakültesi · Dönem 2</div>
+    <div class="resume-card" id="resumeCard">
+      <h3>Devam eden bir seansın var</h3>
+      <p id="resumeText"></p>
+      <div class="row">
+        <button class="btn btn-primary" onclick="resumeSession()">Kaldığım yerden devam et →</button>
+        <button class="btn btn-ghost" onclick="startNewSession()">Yeni seans başlat</button>
+      </div>
+    </div>
+    <h1 class="screen-title">Kalbin elektriksel hikâyesi</h1>
+    <p class="screen-sub">
+      Sonraki 75–90 dakikada bir hasta seçeceksin ve onun EKG'sinin neden öyle göründüğünü
+      yedi modülde adım adım keşfedeceksin. Dipol vektöründen başlayıp 12 derivasyona,
+      oradan da klinik bir hikâyeye varacaksın. Tüm yanıtların portföyüne işlenir; seansın sonunda PDF veya HTML olarak indirebilirsin.
+    </p>
+
+    <div class="welcome-block">
+      <h3>Geçeceğin yedi modül</h3>
+      <ul class="module-list">
+        <li><span class="num">01</span><span>Dipol ve voltmetre laboratuvarı</span></li>
+        <li><span class="num">02</span><span>Lokal dipoller — toplam dipol</span></li>
+        <li><span class="num">03</span><span>Einthoven üçgeni (anlık)</span></li>
+        <li><span class="num">04</span><span>Kardiyak döngü</span></li>
+        <li><span class="num">05</span><span>Vektör loop (VKG)</span></li>
+        <li><span class="num">06</span><span>Hekzaksiyel ve QRS aksı</span></li>
+        <li><span class="num">07</span><span>12 derivasyon ve üç düzlem</span></li>
+      </ul>
+    </div>
+
+    <div class="actions">
+      <div class="left"></div>
+      <div class="right">
+        <button class="btn btn-primary" onclick="goToScreen(2)">Başla →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 2: Identity -->
+  <section class="screen" id="screen2">
+    <div class="screen-tag">Kimlik</div>
+    <h1 class="screen-title">Kim olduğunu söyle</h1>
+    <p class="screen-sub">
+      Bu bilgiler portföyünün kapağında ve raporunda yer alacak.
+    </p>
+
+    <div class="form-block">
+      <div class="form-row">
+        <div class="form-field">
+          <label>Ad</label>
+          <input type="text" id="fldAd" placeholder="Adın" oninput="validateIdentity()" autocomplete="off">
+        </div>
+        <div class="form-field">
+          <label>Soyad</label>
+          <input type="text" id="fldSoyad" placeholder="Soyadın" oninput="validateIdentity()" autocomplete="off">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field half">
+          <label>Öğrenci numarası</label>
+          <input type="text" id="fldNumara" placeholder="Numaran" oninput="validateIdentity()" autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <div class="left">
+        <button class="btn btn-ghost" onclick="goToScreen(1)">← Geri</button>
+      </div>
+      <div class="right">
+        <button class="btn btn-primary" id="btnIdNext" disabled onclick="goToScreen(3)">Devam →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 3: Scenario selection -->
+  <section class="screen wide" id="screen3">
+    <div class="screen-tag">Hasta seçimi</div>
+    <h1 class="screen-title">Bugün kimi takip edeceksin?</h1>
+    <p class="screen-sub">
+      Dört hasta. Her birinin EKG'si farklı bir hikâye anlatıyor. Birini seç;
+      tüm seansı onunla geçireceksin. Seçimin sınıftaki diğer arkadaşlarınkinden farklı olabilir,
+      ders sonunda karşılaştırırsınız.
+    </p>
+
+    <div class="cards-grid">
+      <!-- Ahmet -->
+      <div class="scenario-card" data-id="ahmet" onclick="selectScenario('ahmet')">
+        <div class="head">
+          <div class="name">Ahmet</div>
+          <div class="demographics">52 y · erkek</div>
+        </div>
+        <div class="body">
+          Uzun yıllardır sigara içiyor, KOAH tanısı var. Son aylarda az efor harcayınca
+          bile nefesi daralıyor. Acile başvurdu.
+        </div>
+        <div class="observation">Aks normal aralığın dışında, sağa kaymış. Bazı dalgaların yönü beklenmedik.</div>
+        <div class="hint">Akciğer iyi çalışmadığında kalbin sağ tarafı yüklenir. İlgili klinik durum: RAD.</div>
+      </div>
+
+      <!-- Fatma -->
+      <div class="scenario-card" data-id="fatma" onclick="selectScenario('fatma')">
+        <div class="head">
+          <div class="name">Fatma</div>
+          <div class="demographics">65 y · kadın</div>
+        </div>
+        <div class="body">
+          Uzun süredir hipertansiyon takipli, ilaç kullanıyor. Ara sıra çarpıntısı oluyor.
+          Rutin kontrol amaçlı EKG çekildi.
+        </div>
+        <div class="observation">Aks sola kaymış. Kalp kası belirgin büyümemiş; yapısal sebep görünmüyor.</div>
+        <div class="hint">Aks sadece kütleyle değil, aktivasyon sırasıyla da değişebilir. İlgili klinik durum: LAD.</div>
+      </div>
+
+      <!-- Mehmet -->
+      <div class="scenario-card" data-id="mehmet" onclick="selectScenario('mehmet')">
+        <div class="head">
+          <div class="name">Mehmet</div>
+          <div class="demographics">60 y · erkek</div>
+        </div>
+        <div class="body">
+          Altı ay önce göğüs ağrısıyla acile gelmiş, ön yüz miyokard enfarktüsü
+          tanısı almış. Şimdi kontrol için kardiyoloji polikliniğinde.
+        </div>
+        <div class="observation">R dalgaları küçülmüş, aks sola sapmış — kalbin bir kısmı "konuşmaz" olmuş gibi.</div>
+        <div class="hint">Enfarkt bölgesi artık dipole katkı veremez (kas ölü); çevre duvar zamanla kompansatuar değişebilir. İlgili klinik durum: MI.</div>
+      </div>
+
+      <!-- Selin -->
+      <div class="scenario-card" data-id="selin" onclick="selectScenario('selin')">
+        <div class="head">
+          <div class="name">Selin</div>
+          <div class="demographics">28 y · kadın</div>
+        </div>
+        <div class="body">
+          Sağlıklı üniversite öğrencisi. Son haftalarda ara sıra "kalbim atlıyor"
+          hissi oluyor. EKG'de bir erken atım yakalanmış.
+        </div>
+        <div class="observation">Bu atım kalbin normal yolundan geçmemiş gibi. Aks alışılmadık bir bölgede.</div>
+        <div class="hint">Bazen bir hücre kümesi normal komuta zincirinin dışında ateşler. İlgili klinik durum: Ekstrem.</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <div class="left">
+        <button class="btn btn-ghost" onclick="goToScreen(2)">← Geri</button>
+      </div>
+      <div class="right">
+        <button class="btn btn-primary" id="btnScenNext" disabled onclick="goToScreen(4)">Bu hastayla başla →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 4: Confirmation -->
+  <section class="screen" id="screen4">
+    <div class="screen-tag">Onay</div>
+    <h1 class="screen-title">Hazırsan başlıyoruz</h1>
+    <p class="screen-sub">
+      Aşağıdaki bilgileri gözden geçir. Bir hata varsa geri dön; her şey doğruysa
+      pratiğin ilk modülüne geçelim.
+    </p>
+
+    <div class="confirm-card">
+      <div class="patient-tag">Hastan</div>
+      <div class="patient-name" id="confirmName">—</div>
+      <div class="patient-data">
+        <span><b id="confirmDemo">—</b></span>
+        <span>Kayıtlı öğrenci · <b id="confirmStudent">—</b></span>
+      </div>
+      <div class="recap" id="confirmBody">—</div>
+    </div>
+
+    <p class="what-next">İlk modül: <b>Modül 1 — Dipol ve voltmetre laboratuvarı</b></p>
+
+    <div class="actions">
+      <div class="left">
+        <button class="btn btn-ghost" onclick="goToScreen(3)">← Hasta değiştir</button>
+      </div>
+      <div class="right">
+        <button class="btn btn-primary" onclick="finish()">Pratiğe başla →</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+// ============ STORAGE ============
+const STORAGE_KEY = 'vekg_practice_state_v1';
+function loadState() {
+  try { const r = localStorage.getItem(STORAGE_KEY); return r ? JSON.parse(r) : null; }
+  catch (e) { return null; }
+}
+function saveState(s) {
+  if (!s) return;
+  s.meta = s.meta || {};
+  s.meta.lastSavedAt = new Date().toISOString();
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) {}
+}
+
+const scenarios = {
+  ahmet: {
+    name: "Ahmet",
+    demo: "52 y · erkek",
+    body: "Uzun yıllardır sigara öyküsü, KOAH tanısı. Son aylarda eforda nefes darlığı. EKG'de aks sağa kaymış; bazı dalgaların yönü beklenmedik. Görevin: akciğer hastalığı kalbin elektriksel hikâyesini neden değiştirdi?"
+  },
+  fatma: {
+    name: "Fatma",
+    demo: "65 y · kadın",
+    body: "Uzun süredir hipertansiyon takipli. Rutin kontrol EKG'sinde aks sola kaymış, ama kalp kası belirgin büyümemiş. Görevin: kütle değişmediyse aks neden saptı?"
+  },
+  mehmet: {
+    name: "Mehmet",
+    demo: "60 y · erkek",
+    body: "Altı ay önce ön yüz miyokard enfarktüsü geçirmiş, kontrol amacıyla kardiyoloji polikliniğine geldi. EKG'de R dalgaları küçülmüş, frontal aks sola sapmış. Görevin: enfarkt bölgesi 'sustuğunda' ve çevre duvar zamanla kompansatuar değiştiğinde toplam vektör nasıl davranır?"
+  },
+  selin: {
+    name: "Selin",
+    demo: "28 y · kadın",
+    body: "Sağlıklı; son haftalarda ara sıra çarpıntı yaşıyor. EKG'de yakalanan erken bir atım, kalbin normal yolundan geçmemiş gibi görünüyor. Aks alışılmadık bir bölgede. Görevin: bu atım hangi yoldan geçmiş?"
+  }
+};
+
+let state = {
+  step: 1,
+  ad: "",
+  soyad: "",
+  numara: "",
+  scenario: null
+};
+
+const stepLabels = {1: "Hoş geldin", 2: "Kimlik", 3: "Hasta seçimi", 4: "Onay"};
+
+function goToScreen(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen' + n).classList.add('active');
+  state.step = n;
+  document.getElementById('stepNum').textContent = n;
+  document.getElementById('stepLabel').textContent = stepLabels[n];
+  if (n === 4) updateConfirm();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function validateIdentity() {
+  const ad = document.getElementById('fldAd').value.trim();
+  const soyad = document.getElementById('fldSoyad').value.trim();
+  const numara = document.getElementById('fldNumara').value.trim();
+  state.ad = ad;
+  state.soyad = soyad;
+  state.numara = numara;
+  document.getElementById('btnIdNext').disabled = !(ad && soyad && numara);
+}
+
+function selectScenario(id) {
+  document.querySelectorAll('.scenario-card').forEach(c => c.classList.remove('selected'));
+  document.querySelector(`.scenario-card[data-id="${id}"]`).classList.add('selected');
+  state.scenario = id;
+  document.getElementById('btnScenNext').disabled = false;
+}
+
+function updateConfirm() {
+  const s = scenarios[state.scenario];
+  if (!s) return;
+  document.getElementById('confirmName').textContent = s.name;
+  document.getElementById('confirmDemo').textContent = s.demo;
+  document.getElementById('confirmStudent').textContent = `${state.ad} ${state.soyad} · ${state.numara}`;
+  document.getElementById('confirmBody').textContent = s.body;
+}
+
+function finish() {
+  // Son güvenlik: bu arada başka bir sekmede yanıt kaydedildiyse sor
+  const existing = loadState();
+  if (existing && countAnswers(existing) > 0 && !newSessionConfirmed) {
+    if (!confirm("Bu tarayıcıda yanıtları olan bir seans kayıtlı. Yeni seans başlatırsan o yanıtlar silinecek. Devam edilsin mi?")) return;
+  }
+  const newState = {
+    v: 1,
+    student: { ad: state.ad, soyad: state.soyad, numara: state.numara },
+    patient: state.scenario,
+    answers: {
+      1: { q1: "", q2: "" }, 2: { q1: "", q2: "" }, 3: { q1: "", q2: "" },
+      4: { q1: "", q2: "" }, 5: { q1: "", q2: "" }, 6: { q1: "", q2: "" }, 7: { q1: "", q2: "" }
+    },
+    kapanis: { 1: "", 2: "", 3: "", 4: "", 5: "" },
+    meta: { startedAt: new Date().toISOString(), lastSavedAt: new Date().toISOString() }
+  };
+  saveState(newState);
+  window.location.href = 'vekg_hub_practice_v1.html';
+}
+
+// ============ DEVAM EDEN SEANS ============
+const patientNames = { ahmet: "Ahmet", fatma: "Fatma", mehmet: "Mehmet", selin: "Selin" };
+let newSessionConfirmed = false;
+
+function countAnswers(st) {
+  let n = 0;
+  Object.values(st.answers || {}).forEach(a => { if (a.q1 && a.q1.trim()) n++; if (a.q2 && a.q2.trim()) n++; });
+  Object.values(st.kapanis || {}).forEach(v => { if (v && v.trim()) n++; });
+  return n;
+}
+
+function resumeSession() {
+  window.location.href = 'vekg_hub_practice_v1.html';
+}
+
+function startNewSession() {
+  const st = loadState();
+  const n = st ? countAnswers(st) : 0;
+  if (n > 0 && !confirm(`Kayıtlı ${n} yanıt silinecek. Portföyünü indirmediysen önce indirmen önerilir. Yeni seans başlatılsın mı?`)) return;
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  newSessionConfirmed = true;
+  document.getElementById('resumeCard').classList.remove('show');
+}
+
+(function checkExistingSession() {
+  const st = loadState();
+  if (!st || !st.student || !st.patient) return;
+  const n = countAnswers(st);
+  const when = st.meta && st.meta.lastSavedAt
+    ? new Date(st.meta.lastSavedAt).toLocaleString('tr-TR', { day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' })
+    : '';
+  document.getElementById('resumeText').textContent =
+    `${st.student.ad} ${st.student.soyad} · hasta: ${patientNames[st.patient] || st.patient} · ${n} yanıt kaydedilmiş` +
+    (when ? ` · son kayıt ${when}` : '') + '.';
+  document.getElementById('resumeCard').classList.add('show');
+})();
+</script>
+
+</body>
+</html>

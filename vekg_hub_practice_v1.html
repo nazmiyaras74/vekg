@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="fonts/fonts.css">
+<title>VEKG Pratiği — Ana Ekran</title>
+<style>
+:root {
+  --bg: #FAF8F3;
+  --surface: #FFFFFF;
+  --surface-alt: #F5F1E6;
+  --border: #E8E3D7;
+  --border-strong: #C8C0A8;
+  --text-primary: #2C2C2A;
+  --text-secondary: #6B6B65;
+  --text-muted: #9A9A92;
+  --accent: #6B2C1A;
+  --accent-light: #C97052;
+  --accent-bg: #FAECE7;
+  --total: #2E2C6B;
+  --depol: #993C1D;
+  --repol: #534AB7;
+  --hint-bg: #FFF8E5;
+  --hint-border: #E8D89C;
+  --success: #5A7340;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100vh; }
+
+body {
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ========== HEADER ========== */
+.app-header {
+  flex-shrink: 0;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  height: 60px;
+}
+.brand {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 17px;
+}
+.brand .sub {
+  font-style: italic;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  margin-left: 8px;
+  text-transform: uppercase;
+}
+.patient-bar {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 14px;
+  font-size: 13px;
+}
+.patient-bar .tag {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+.patient-bar .name {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--text-primary);
+}
+.patient-bar .demo {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+.patient-bar .durum {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  padding: 2px 8px;
+  border: 1px solid var(--accent-light);
+  border-radius: 2px;
+  background: var(--accent-bg);
+  letter-spacing: 0.08em;
+}
+.header-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* ========== MAIN LAYOUT ========== */
+.app-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ========== SIDEBAR ========== */
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.sidebar-header {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-header .label {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 11.5px;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.progress-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.progress-count {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+.progress-count b { color: var(--accent); font-weight: 500; }
+.progress-pct {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.progress-bar {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-bar .fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.module-list {
+  list-style: none;
+  padding: 12px 0;
+  margin: 0;
+}
+.module-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px;
+  cursor: pointer;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  border-left: 3px solid transparent;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.module-list li:hover {
+  background: var(--bg);
+  color: var(--text-primary);
+}
+.module-list li.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+  border-left-color: var(--accent);
+  font-weight: 500;
+}
+.module-list li.completed { color: var(--text-primary); }
+.module-list li.completed .num { color: var(--success); }
+
+.module-list li .icon {
+  width: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+}
+.module-list li.completed .icon { color: var(--success); }
+.module-list li.active .icon { color: var(--accent); font-weight: 700; }
+.module-list li .num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+.module-list li.active .num { color: var(--accent); }
+.module-list li .name {
+  flex: 1;
+  line-height: 1.35;
+}
+
+.sidebar-divider {
+  border-top: 1px dashed var(--border);
+  margin: 8px 20px;
+}
+.sidebar-footer {
+  padding: 8px 0 16px;
+}
+
+/* ========== MAIN AREA ========== */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* Module iframe area */
+.module-area {
+  flex: 1;
+  overflow: hidden;
+  background: var(--surface-alt);
+  padding: 14px 14px 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.module-frame {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* The actual iframe — fills parent */
+.module-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+/* Loading overlay — shown briefly while iframe loads */
+.iframe-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  text-align: center;
+  background: var(--surface);
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 24px,
+      rgba(107, 44, 26, 0.02) 24px,
+      rgba(107, 44, 26, 0.02) 48px
+    );
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+.iframe-loading.hidden {
+  opacity: 0;
+}
+.iframe-loading .iph-tag {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.iframe-loading .iph-title {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 22px;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+.iframe-loading .iph-meta {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+/* ========== REFLECTION PANEL ========== */
+.reflection {
+  flex-shrink: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border-strong);
+  transition: max-height 0.3s ease;
+  max-height: 320px;
+  overflow: hidden;
+}
+.reflection.collapsed { max-height: 44px; }
+
+.reflection-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  cursor: pointer;
+  user-select: none;
+}
+.reflection-header .title {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+}
+.reflection-header .title b {
+  font-style: normal;
+  color: var(--text-primary);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 500;
+  letter-spacing: 0;
+  margin-left: 6px;
+}
+.reflection-header .meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.reflection-header .saved {
+  color: var(--success);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.reflection-header .saved.show { opacity: 1; }
+.reflection-header .toggle {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--text-secondary);
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+}
+
+.reflection-body {
+  padding: 14px 20px 14px;
+  display: flex;
+  gap: 16px;
+}
+.q-block {
+  flex: 1;
+  min-width: 0;
+}
+.q-block label {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+  line-height: 1.5;
+}
+.q-block label .qnum {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--accent);
+  font-weight: 500;
+  margin-right: 6px;
+}
+.q-block textarea {
+  width: 100%;
+  height: 90px;
+  padding: 9px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+.q-block textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.reflection-footer {
+  padding: 0 20px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.reflection-footer .hint-text {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ========== BUTTONS ========== */
+.btn {
+  padding: 9px 18px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.14s;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--surface);
+}
+.btn-primary:hover:not(:disabled) { background: var(--depol); }
+.btn-primary:disabled {
+  background: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-strong);
+}
+.btn-ghost:hover {
+  border-color: var(--accent-light);
+  color: var(--accent);
+}
+.btn-portfolio {
+  background: var(--surface);
+  color: var(--total);
+  border: 1px solid var(--border-strong);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 12.5px;
+  position: relative;
+}
+.btn-portfolio:hover {
+  border-color: var(--total);
+  background: var(--bg);
+}
+.btn-portfolio .count {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-left: 6px;
+}
+.btn-finish {
+  background: var(--total);
+  color: var(--surface);
+  font-size: 12.5px;
+}
+.btn-finish:hover { background: #1f1d52; }
+
+/* ========== PORTFOLIO MODAL ========== */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(44, 44, 42, 0.42);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.18s ease;
+}
+.modal-backdrop.show { display: flex; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal {
+  width: 90%;
+  max-width: 820px;
+  max-height: 88vh;
+  background: var(--surface);
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 56px rgba(0,0,0,0.18);
+  animation: slideUp 0.24s cubic-bezier(.2,.7,.3,1);
+}
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.modal-header .title {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 22px;
+}
+.modal-header .sub {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.modal-close {
+  background: transparent;
+  border: none;
+  font-size: 22px;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px 8px;
+  line-height: 1;
+}
+.modal-close:hover { color: var(--accent); }
+
+.modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+}
+
+.portfolio-section {
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px dashed var(--border);
+}
+.portfolio-section:last-child { border-bottom: none; }
+.portfolio-section h3 {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--accent);
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.portfolio-section h3 .status {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+.portfolio-section h3 .status.done { color: var(--success); }
+.portfolio-q {
+  margin-bottom: 10px;
+}
+.portfolio-q .q {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  font-style: italic;
+  margin-bottom: 3px;
+}
+.portfolio-q .a {
+  font-size: 13px;
+  color: var(--text-primary);
+  padding: 6px 10px;
+  background: var(--surface-alt);
+  border-radius: 2px;
+  border-left: 2px solid var(--accent-light);
+  line-height: 1.5;
+}
+.portfolio-q .a.empty {
+  color: var(--text-muted);
+  font-style: italic;
+  border-left-color: var(--border-strong);
+}
+
+.cover-data {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 8px 16px;
+  font-size: 13px;
+}
+.cover-data .k {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.cover-data .v { color: var(--text-primary); }
+
+.modal-footer {
+  padding: 14px 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg);
+}
+.modal-footer .note {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.modal-footer .actions { display: flex; gap: 10px; }
+
+/* ========== KAPANIŞ SCREEN (overlays module area) ========== */
+.kapanis-screen {
+  display: none;
+  flex: 1;
+  overflow-y: auto;
+  background: var(--bg);
+  padding: 30px 40px 40px;
+}
+.kapanis-screen.show { display: block; }
+
+.kapanis-wrap { max-width: 720px; margin: 0 auto; }
+.kapanis-screen .tag {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.kapanis-screen h1 {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 30px;
+  letter-spacing: -0.01em;
+  margin-bottom: 12px;
+}
+.kapanis-screen .lead {
+  color: var(--text-secondary);
+  font-size: 14.5px;
+  line-height: 1.6;
+  margin-bottom: 24px;
+  max-width: 640px;
+}
+.kapanis-q {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+.kapanis-q.free {
+  border-color: var(--accent-light);
+  border-left: 3px solid var(--accent);
+}
+.kapanis-q label {
+  display: block;
+  font-size: 13.5px;
+  margin-bottom: 8px;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+.kapanis-q label .qnum {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--accent);
+  font-weight: 500;
+  margin-right: 8px;
+}
+.kapanis-q.free label .qnum { color: var(--total); }
+.kapanis-q textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--bg);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  min-height: 60px;
+}
+.kapanis-q textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+}
+.kapanis-q.free textarea { min-height: 110px; }
+
+.kapanis-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+
+/* ===== Telefon / dar ekran (≤760 px): her şey alt alta, sayfa kayar ===== */
+@media (max-width: 760px) {
+  html, body { height: auto !important; }
+  body { overflow: auto !important; }
+  .app-header { flex-wrap: wrap; gap: 8px; padding: 10px 12px; height: auto; }
+  .patient-bar { order: 3; flex-basis: 100%; flex-wrap: wrap; justify-content: flex-start; gap: 8px; }
+  .header-actions .btn { padding: 7px 10px; font-size: 12.5px; }
+  .header-actions { margin-left: auto; }
+  .app-body { flex-direction: column; overflow: visible; }
+  .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); overflow: visible; flex-direction: row; flex-wrap: wrap; }
+  .sidebar-header { padding: 10px 12px; flex-basis: 100%; }
+  .sidebar .module-list { display: flex; overflow-x: auto; padding: 4px 0; flex: 1 1 auto; min-width: 0; -webkit-overflow-scrolling: touch; }
+  .sidebar .module-list li { flex: 0 0 auto; padding: 8px 12px; border-left: none; border-bottom: 3px solid transparent; white-space: nowrap; }
+  .sidebar .module-list li.active { border-bottom-color: var(--accent); }
+  .sidebar-divider { display: none; }
+  .sidebar-footer { padding: 0; flex: 0 0 auto; }
+  .main { overflow: visible; }
+  .module-area { flex: none; height: 75vh; padding: 8px 8px 0; }
+  .reflection { max-height: none; }
+  .reflection-body { flex-direction: column; padding: 12px; }
+  .kapanis-screen { overflow: visible; }
+}
+
+/* Demo uyarı bandı */
+.demo-banner {
+  display: none;
+  background: var(--hint-bg, #FFF8E5);
+  border-bottom: 1px solid #E8D89C;
+  color: #6B5418;
+  font-size: 12.5px;
+  padding: 7px 20px;
+  text-align: center;
+}
+.demo-banner.show { display: block; }
+.demo-banner a { color: var(--accent); font-weight: 500; }
+
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="app-header">
+  <div class="brand">VEKG Pratiği <span class="sub">Vektörel EKG</span></div>
+  <div class="patient-bar">
+    <span class="tag">Hastan</span>
+    <span class="name" id="hdrName">Ahmet</span>
+    <span class="demo" id="hdrDemo">52 y · erkek</span>
+    <span class="durum" id="hdrDurum">RAD</span>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-portfolio" onclick="openPortfolio()">
+      Portföyüm <span class="count" id="hdrCount">0 / 7</span>
+    </button>
+    <button class="btn btn-finish" onclick="goToKapanis()">Bitir →</button>
+  </div>
+</header>
+
+<div class="demo-banner" id="demoBanner">
+  Demo modu — yazdıkların kaydedilmez. Kendi portföyünü oluşturmak için
+  <a href="vekg_hub_opening_v1.html">açılış sayfasından başla</a>.
+</div>
+
+<!-- ============ BODY ============ -->
+<div class="app-body">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="label">İlerleme</div>
+      <div class="progress-row">
+        <div class="progress-count"><b id="sbDone">0</b> / 7 modül</div>
+        <div class="progress-pct" id="sbPct">0%</div>
+      </div>
+      <div class="progress-bar"><div class="fill" id="sbFill" style="width:0%"></div></div>
+    </div>
+    <ul class="module-list" id="moduleList"></ul>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-footer">
+      <ul class="module-list">
+        <li id="kapanisItem" onclick="goToKapanis()">
+          <span class="icon">⊕</span>
+          <span class="num">—</span>
+          <span class="name">Kapanış sentezi</span>
+        </li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+
+    <!-- Module iframe area -->
+    <div class="module-area" id="moduleArea">
+      <div class="module-frame">
+        <iframe id="moduleIframe" class="module-iframe" title="Modül içeriği"></iframe>
+        <div class="iframe-loading" id="iframeLoading">
+          <div class="iph-tag">Yükleniyor</div>
+          <div class="iph-title" id="loadingTitle">Modül hazırlanıyor</div>
+          <div class="iph-meta">v1 mockup içeriği</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kapanış screen (hidden by default) -->
+    <div class="kapanis-screen" id="kapanisScreen">
+      <div class="kapanis-wrap">
+        <div class="tag">Kapanış Sentezi</div>
+        <h1>Hastanın hikâyesi</h1>
+        <p class="lead">
+          Yedi modülde keşfettiklerini bir araya getir. İlk dört soru hastanı çözümlemen için yönlendiriyor;
+          son soru ise tek paragraflık serbest bir sentez. Yanıtların portföyünün son sayfasını oluşturacak.
+        </p>
+
+        <div class="kapanis-q">
+          <label><span class="qnum">01</span>Hastanın aksı normal aralıkta mı? Hangi zona düşüyor?</label>
+          <textarea data-kq="1" oninput="saveKapanis()"></textarea>
+        </div>
+        <div class="kapanis-q">
+          <label><span class="qnum">02</span>Aks bu yöne neden saptı? Kütle mi, sıra mı, yön mü değişti?</label>
+          <textarea data-kq="2" oninput="saveKapanis()"></textarea>
+        </div>
+        <div class="kapanis-q">
+          <label><span class="qnum">03</span>Loop morfolojisi (büyüklük, yön, eğim) hastanın patolojisi hakkında ne söylüyor?</label>
+          <textarea data-kq="3" oninput="saveKapanis()"></textarea>
+        </div>
+        <div class="kapanis-q">
+          <label><span class="qnum">04</span>12 derivasyondaki en belirgin imza hangi derivasyon(lar)da görülüyor?</label>
+          <textarea data-kq="4" oninput="saveKapanis()"></textarea>
+        </div>
+        <div class="kapanis-q free">
+          <label><span class="qnum">05</span>Serbest yazım (3–5 cümle): Bu EKG'nin hikâyesini fizyolojiden klinik tabloya kadar tek paragrafta anlat.</label>
+          <textarea data-kq="5" oninput="saveKapanis()"></textarea>
+        </div>
+
+        <div class="kapanis-actions">
+          <button class="btn btn-ghost" onclick="goToModule(state.currentModule)">← Modüllere dön</button>
+          <button class="btn btn-primary" onclick="finalize()">Portföyü hazırla →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reflection panel -->
+    <div class="reflection" id="reflectionPanel">
+      <div class="reflection-header" onclick="toggleReflection()">
+        <div class="title">Yansıtma <b id="rxModuleName">— Modül seç</b></div>
+        <div class="meta">
+          <span class="saved" id="rxSaved">Otomatik kaydedildi</span>
+          <span class="toggle" id="rxToggle">−</span>
+        </div>
+      </div>
+      <div class="reflection-body">
+        <div class="q-block">
+          <label><span class="qnum" id="rxQ1Num">1</span><span id="rxQ1Text">—</span></label>
+          <textarea id="rxQ1" placeholder="Yanıtın..." oninput="saveAnswer(1)"></textarea>
+        </div>
+        <div class="q-block">
+          <label><span class="qnum" id="rxQ2Num">2</span><span id="rxQ2Text">—</span></label>
+          <textarea id="rxQ2" placeholder="Yanıtın..." oninput="saveAnswer(2)"></textarea>
+        </div>
+      </div>
+      <div class="reflection-footer">
+        <span class="hint-text" id="rxStatus">Her iki soruya yanıt yazdığında modül tamamlanmış sayılır.</span>
+        <button class="btn btn-primary" id="rxNextBtn" onclick="nextModule()">Sonraki modüle geç →</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ============ PORTFOLIO MODAL ============ -->
+<div class="modal-backdrop" id="modal" onclick="if(event.target.id==='modal')closePortfolio()">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="title">Portföyüm</div>
+        <div class="sub" id="modalSub">Canlı önizleme · seansın sonunda indirebilirsin</div>
+      </div>
+      <button class="modal-close" onclick="closePortfolio()">×</button>
+    </div>
+    <div class="modal-body" id="modalBody">
+      <!-- Filled dynamically -->
+    </div>
+    <div class="modal-footer">
+      <span class="note">Çıktı sayfasında PDF veya yazdırılabilir HTML olarak indirebilirsin.</span>
+      <div class="actions">
+        <button class="btn btn-ghost" onclick="closePortfolio()">Kapat</button>
+        <button class="btn btn-primary" id="modalDownload" onclick="finalize()">Çıktı sayfasına git →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ STORAGE ============
+const STORAGE_KEY = 'vekg_practice_state_v1';
+function loadState() {
+  try { const r = localStorage.getItem(STORAGE_KEY); return r ? JSON.parse(r) : null; }
+  catch (e) { return null; }
+}
+function saveStateNow() {
+  // Demo modunda (açılıştan geçilmeden) hiçbir şey kalıcı olarak kaydedilmez
+  if (state.isDemo) return;
+  const payload = {
+    v: 1,
+    student: state.student,
+    patient: state.patient,
+    answers: state.answers,
+    kapanis: state.kapanis,
+    nav: { currentModule: state.currentModule, view: state.view },
+    meta: { startedAt: state.startedAt, lastSavedAt: new Date().toISOString() }
+  };
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (e) {}
+}
+
+// ============ STATIC DATA ============
+const patients = {
+  ahmet: { name: "Ahmet", demo: "52 y · erkek", durum: "RAD",
+    body: "Uzun yıllardır sigara öyküsü, KOAH tanısı. Son aylarda eforda nefes darlığı. EKG'de aks sağa kaymış. Görevin: akciğer hastalığı kalbin elektriksel hikâyesini neden değiştirdi?" },
+  fatma: { name: "Fatma", demo: "65 y · kadın", durum: "LAD",
+    body: "Hipertansiyon takipli, ara sıra çarpıntısı oluyor. Rutin EKG'de aks sola kaymış, kütle değişmemiş. Görevin: kütle değişmediyse aks neden saptı?" },
+  mehmet: { name: "Mehmet", demo: "60 y · erkek", durum: "MI",
+    body: "Altı ay önce ön yüz miyokard enfarktüsü geçirmiş, kontrol için geldi. EKG'de R dalgaları küçülmüş, aks sola sapmış. Görevin: bölge sustuğunda + çevre duvar takviye yaparken toplam vektör nasıl davranır?" },
+  selin: { name: "Selin", demo: "28 y · kadın", durum: "Ekstrem",
+    body: "Sağlıklı; ara sıra çarpıntı yaşıyor. EKG'de bir erken atım yakalanmış, kalbin normal yolundan geçmemiş gibi. Görevin: bu atım hangi yoldan geçmiş?" }
+};
+
+const modules = [
+  { id: 1, name: "Dipol ve voltmetre", file: "ekg_module1_v1.html",
+    q1: "Probu dipolün eksenine <b>dik</b> yerleştirdiğinde voltmetre ne gösteriyor?",
+    q2: "Probu dipole <b>yaklaştırdığında</b> voltaj nasıl değişti? Uzaklaştırınca?" },
+  { id: 2, name: "Lokal toplam dipol", file: "ekg_module2_v1.html",
+    q1: "'R zirvesi' anında LVA bölgesini kapat. Toplam vektör ne kadar küçüldü?",
+    q2: "'Q dalgası' anında septum hangi yöne bakıyor? Lead I'de pozitif mi, negatif mi okuma verir?" },
+  { id: 3, name: "Einthoven üçgeni", file: "ekg_module3_v1.html",
+    q1: "Manuel modda dipolü tam aşağı çevir. Lead I ve Lead III okumalarından hangisi daha büyük? Neden?",
+    q2: "QRS zirvesinde üç derivasyondan hangisi en büyük? Dipol o anda nereye bakıyor?" },
+  { id: 4, name: "Kardiyak döngü", file: "ekg_module4_v1.html",
+    q1: "Q dalgası sırasında dipol hangi yöne bakıyor?",
+    q2: "T dalgası süresince dipol R zirvesindekiyle aynı yönde mi, ters yönde mi? T'nin pozitif görünmesiyle ilgisi?" },
+  { id: 5, name: "Vektör loop (VKG)", file: "ekg_module5_v1.html",
+    q1: "Normal ile <b>{{patient}}'in</b> EKG'si arasında QRS loop'un boyu ve yönü nasıl değişti?",
+    q2: "<b>{{patient}}'in</b> EKG'sinde QRS-T açısı kaç derece? Konkordan mı, diskordant mı?" },
+  { id: 6, name: "Hekzaksiyel ve aks", file: "ekg_module6_v1.html",
+    q1: "Lead I ve aVF işaretlerine bak. <b>{{patient}}'in</b> aksı hangi zona düşüyor?",
+    q2: "Klinik not paneline bak: <b>{{patient}}'in</b> EKG'sinde hangi bölge(ler) değişmiş? 1–2 cümleyle özetle." },
+  { id: 7, name: "12 derivasyon", file: "ekg_module7_v1.html",
+    q1: "<b>{{patient}}'in</b> EKG'sinde V₁ Normal'a göre değişti mi? Nasıl?",
+    q2: "Üç düzlemden hangisi <b>{{patient}}'in</b> anomalisini en net gösteriyor?" }
+];
+
+// ============ STATE ============
+let state = {
+  patient: "ahmet",   // Demo default
+  student: { ad: "Demo", soyad: "Öğrenci", numara: "20210000" },
+  currentModule: 1,
+  view: "module",  // "module" | "kapanis"
+  panelCollapsed: false,
+  answers: {},
+  kapanis: { 1:"", 2:"", 3:"", 4:"", 5:"" },
+  isDemo: true
+};
+modules.forEach(m => state.answers[m.id] = { q1: "", q2: "" });
+
+// Load real state from localStorage if available
+const loaded = loadState();
+if (loaded && loaded.patient && loaded.student) {
+  state.patient = loaded.patient;
+  state.student = loaded.student;
+  if (loaded.answers) state.answers = loaded.answers;
+  if (loaded.kapanis) state.kapanis = loaded.kapanis;
+  state.startedAt = (loaded.meta && loaded.meta.startedAt) || new Date().toISOString();
+  if (loaded.nav) {
+    const cm = Number(loaded.nav.currentModule);
+    if (cm >= 1 && cm <= 7) state.currentModule = cm;
+    if (loaded.nav.view === "kapanis") state.view = "kapanis";
+  }
+  state.isDemo = false;
+}
+
+// Hastanın klinik durumunu ilgili modüle iletmek için (Modül 5, 6, 7 okur)
+const patientPreset = { ahmet: "rad", fatma: "lad", mehmet: "mi", selin: "extreme" };
+const PRESET_MODULES = [5, 6, 7];
+
+// ============ HELPERS ============
+function patientName() { return patients[state.patient].name; }
+function isModuleComplete(id) {
+  const a = state.answers[id];
+  return a && a.q1.trim() !== "" && a.q2.trim() !== "";
+}
+function completedCount() {
+  return modules.filter(m => isModuleComplete(m.id)).length;
+}
+// Türkçe ilgi hâli eki: Ahmet'in, Fatma'nın, Mehmet'in, Selin'in
+const patientGenitive = { ahmet: "Ahmet'in", fatma: "Fatma'nın", mehmet: "Mehmet'in", selin: "Selin'in" };
+function substitute(text) {
+  return text
+    .replace(/\{\{patient\}\}'in/g, patientGenitive[state.patient])
+    .replace(/\{\{patient\}\}/g, patientName());
+}
+
+// ============ RENDER ============
+function renderHeader() {
+  const p = patients[state.patient];
+  document.getElementById('hdrName').textContent = p.name;
+  document.getElementById('hdrDemo').textContent = p.demo;
+  document.getElementById('hdrDurum').textContent = p.durum;
+  const c = completedCount();
+  document.getElementById('hdrCount').textContent = `${c} / 7`;
+}
+
+function renderSidebar() {
+  const list = document.getElementById('moduleList');
+  list.innerHTML = "";
+  modules.forEach(m => {
+    const li = document.createElement('li');
+    const completed = isModuleComplete(m.id);
+    const active = (state.view === "module" && state.currentModule === m.id);
+    if (completed) li.classList.add('completed');
+    if (active) li.classList.add('active');
+    let icon = '○';
+    if (completed) icon = '✓';
+    else if (active) icon = '▶';
+    li.innerHTML = `
+      <span class="icon">${icon}</span>
+      <span class="num">${String(m.id).padStart(2,'0')}</span>
+      <span class="name">${m.name}</span>
+    `;
+    li.onclick = () => goToModule(m.id);
+    list.appendChild(li);
+  });
+
+  const c = completedCount();
+  const pct = Math.round(c / 7 * 100);
+  document.getElementById('sbDone').textContent = c;
+  document.getElementById('sbPct').textContent = `%${pct}`;
+  document.getElementById('sbFill').style.width = `${pct}%`;
+
+  // Kapanış item active state
+  const kapItem = document.getElementById('kapanisItem');
+  kapItem.classList.toggle('active', state.view === 'kapanis');
+}
+
+function renderModuleArea() {
+  const m = modules.find(x => x.id === state.currentModule);
+  if (!m) return;
+  const iframe = document.getElementById('moduleIframe');
+  const loading = document.getElementById('iframeLoading');
+  const titleEl = document.getElementById('loadingTitle');
+  const targetSrc = PRESET_MODULES.includes(m.id)
+    ? `${m.file}?durum=${patientPreset[state.patient]}`
+    : m.file;
+  const currentSrc = iframe.getAttribute('src') || '';
+
+  // Only reload iframe if module actually changed
+  if (currentSrc !== targetSrc) {
+    titleEl.textContent = `Modül ${String(m.id).padStart(2,'0')} · ${m.name}`;
+    loading.classList.remove('hidden');
+    // Hide loading once iframe fires onload (fires even on 404 — best-effort)
+    iframe.onload = () => {
+      loading.classList.add('hidden');
+    };
+    iframe.setAttribute('src', targetSrc);
+    // Safety net: hide loading after 4s even if onload doesn't fire cleanly
+    setTimeout(() => loading.classList.add('hidden'), 4000);
+  }
+}
+
+function renderReflection() {
+  if (state.view !== "module") return;
+  const m = modules.find(x => x.id === state.currentModule);
+  if (!m) return;
+  document.getElementById('rxModuleName').textContent = `— Modül ${String(m.id).padStart(2,'0')}: ${m.name}`;
+  document.getElementById('rxQ1Text').innerHTML = substitute(m.q1);
+  document.getElementById('rxQ2Text').innerHTML = substitute(m.q2);
+  document.getElementById('rxQ1').value = state.answers[m.id].q1;
+  document.getElementById('rxQ2').value = state.answers[m.id].q2;
+  updateRxStatus();
+  // Next button label
+  const isLast = state.currentModule === 7;
+  document.getElementById('rxNextBtn').textContent =
+    isLast ? "Kapanış sentezine geç →" : "Sonraki modüle geç →";
+}
+
+function updateRxStatus() {
+  if (state.view !== 'module') return;
+  const id = state.currentModule;
+  const complete = isModuleComplete(id);
+  const el = document.getElementById('rxStatus');
+  if (complete) {
+    el.innerHTML = `<span style="color:var(--success);font-style:normal;font-family:'IBM Plex Sans',sans-serif">✓ Modül tamamlandı</span> · yanıtlarını istediğin zaman düzenleyebilirsin`;
+  } else {
+    el.textContent = "Her iki soruya yanıt yazdığında modül tamamlanmış sayılır. İstemezsen boş bırakabilirsin.";
+  }
+}
+
+function renderAll() {
+  renderHeader();
+  renderSidebar();
+  if (state.view === "module") {
+    document.getElementById('moduleArea').style.display = "flex";
+    document.getElementById('kapanisScreen').classList.remove('show');
+    document.getElementById('reflectionPanel').style.display = "block";
+    renderModuleArea();
+    renderReflection();
+  } else {
+    document.getElementById('moduleArea').style.display = "none";
+    document.getElementById('kapanisScreen').classList.add('show');
+    document.getElementById('reflectionPanel').style.display = "none";
+    // Load kapanis values
+    [1,2,3,4,5].forEach(i => {
+      document.querySelector(`[data-kq="${i}"]`).value = state.kapanis[i];
+    });
+  }
+}
+
+// ============ ACTIONS ============
+function goToModule(id) {
+  state.view = "module";
+  state.currentModule = id;
+  saveStateNow();
+  state.panelCollapsed = false;
+  document.getElementById('reflectionPanel').classList.remove('collapsed');
+  document.getElementById('rxToggle').textContent = "−";
+  renderAll();
+}
+
+function goToKapanis() {
+  state.view = "kapanis";
+  saveStateNow();
+  renderAll();
+}
+
+function nextModule() {
+  if (state.currentModule === 7) {
+    goToKapanis();
+  } else {
+    goToModule(state.currentModule + 1);
+  }
+}
+
+let saveTimer = null;
+function saveAnswer(qNum) {
+  const id = state.currentModule;
+  const val = document.getElementById(`rxQ${qNum}`).value;
+  state.answers[id][`q${qNum}`] = val;
+  saveStateNow();
+  // Show "saved" pulse
+  const saved = document.getElementById('rxSaved');
+  saved.classList.add('show');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => saved.classList.remove('show'), 1400);
+  // Update completion state
+  renderHeader();
+  renderSidebar();
+  updateRxStatus();
+}
+
+function saveKapanis() {
+  [1,2,3,4,5].forEach(i => {
+    state.kapanis[i] = document.querySelector(`[data-kq="${i}"]`).value;
+  });
+  saveStateNow();
+}
+
+function toggleReflection() {
+  state.panelCollapsed = !state.panelCollapsed;
+  const panel = document.getElementById('reflectionPanel');
+  panel.classList.toggle('collapsed', state.panelCollapsed);
+  document.getElementById('rxToggle').textContent = state.panelCollapsed ? "+" : "−";
+}
+
+function finalize() {
+  saveStateNow();
+  window.location.href = 'vekg_hub_export_v1.html';
+}
+
+// ============ PORTFOLIO MODAL ============
+function openPortfolio() {
+  const body = document.getElementById('modalBody');
+  const p = patients[state.patient];
+  const s = state.student;
+
+  let html = "";
+
+  // Cover
+  html += `
+    <div class="portfolio-section">
+      <h3>Kapak</h3>
+      <div class="cover-data">
+        <div class="k">Öğrenci</div><div class="v">${s.ad} ${s.soyad} · ${s.numara}</div>
+        <div class="k">Tarih</div><div class="v">${new Date().toLocaleDateString('tr-TR', {day:'2-digit',month:'long',year:'numeric'})}</div>
+        <div class="k">Hasta</div><div class="v">${p.name} · ${p.demo} · klinik durum: ${p.durum}</div>
+        <div class="k">Klinik soru</div><div class="v" style="font-style:italic;color:var(--text-secondary)">${p.body}</div>
+      </div>
+    </div>
+  `;
+
+  // Modules
+  modules.forEach(m => {
+    const a = state.answers[m.id];
+    const complete = isModuleComplete(m.id);
+    html += `
+      <div class="portfolio-section">
+        <h3>Modül ${String(m.id).padStart(2,'0')} · ${m.name} <span class="status ${complete?'done':''}">${complete?'✓ tamam':'henüz yanıt yok'}</span></h3>
+        <div class="portfolio-q">
+          <div class="q">${substitute(m.q1)}</div>
+          <div class="a ${a.q1?'':'empty'}">${a.q1 || "Henüz yanıt yok"}</div>
+        </div>
+        <div class="portfolio-q">
+          <div class="q">${substitute(m.q2)}</div>
+          <div class="a ${a.q2?'':'empty'}">${a.q2 || "Henüz yanıt yok"}</div>
+        </div>
+      </div>
+    `;
+  });
+
+  // Kapanış
+  const kapDone = [1,2,3,4,5].every(i => (state.kapanis[i]||"").trim() !== "");
+  const kapTexts = {
+    1: "Hastanın aksı normal aralıkta mı? Hangi zona düşüyor?",
+    2: "Aks bu yöne neden saptı? Kütle mi, sıra mı, yön mü değişti?",
+    3: "Loop morfolojisi hastanın patolojisi hakkında ne söylüyor?",
+    4: "12 derivasyondaki en belirgin imza hangi derivasyon(lar)da görülüyor?",
+    5: "Serbest yazım — EKG'nin hikâyesini fizyolojiden klinik tabloya kadar tek paragrafta anlat."
+  };
+  html += `<div class="portfolio-section"><h3>Kapanış sentezi <span class="status ${kapDone?'done':''}">${kapDone?'✓ tamam':'henüz tamamlanmadı'}</span></h3>`;
+  [1,2,3,4,5].forEach(i => {
+    html += `
+      <div class="portfolio-q">
+        <div class="q">${kapTexts[i]}</div>
+        <div class="a ${state.kapanis[i]?'':'empty'}">${state.kapanis[i] || "Henüz yanıt yok"}</div>
+      </div>
+    `;
+  });
+  html += `</div>`;
+
+  // Auto-summary
+  html += `
+    <div class="portfolio-section">
+      <h3>Özet</h3>
+      <div class="cover-data">
+        <div class="k">Tamamlanan modül</div><div class="v">${completedCount()} / 7</div>
+        <div class="k">Yanıt verilen soru</div><div class="v">${
+          modules.reduce((acc,m) => acc + (state.answers[m.id].q1?1:0) + (state.answers[m.id].q2?1:0), 0)
+        } / 14</div>
+        <div class="k">Kapanış sentezi</div><div class="v">${kapDone?'tamam':'eksik'}</div>
+      </div>
+    </div>
+  `;
+
+  body.innerHTML = html;
+  document.getElementById('modal').classList.add('show');
+}
+
+function closePortfolio() {
+  document.getElementById('modal').classList.remove('show');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closePortfolio();
+});
+
+// ============ INIT ============
+if (state.isDemo) document.getElementById('demoBanner').classList.add('show');
+renderAll();
+</script>
+
+</body>
+</html>

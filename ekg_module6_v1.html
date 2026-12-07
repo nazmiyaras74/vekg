@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="fonts/fonts.css">
+<title>Modül 6 — Hekzaksiyel & QRS Aksı</title>
+<style>
+:root {
+  --bg: #FAF8F3;
+  --surface: #FFFFFF;
+  --border: #E8E3D7;
+  --border-strong: #C8C0A8;
+  --text-primary: #2C2C2A;
+  --text-secondary: #6B6B65;
+  --text-muted: #9A9A92;
+  --accent: #6B2C1A;
+  --accent-light: #C97052;
+  --accent-bg: #FAECE7;
+  --total: #2E2C6B;
+  --total-light: #7F77DD;
+  --depol: #993C1D;
+  --repol: #534AB7;
+  --grid: #F0EBE0;
+  /* aks zon renkleri */
+  --zone-normal: #DCE8DD;
+  --zone-normal-line: #6B8A6E;
+  --zone-lad: #ECE3CB;
+  --zone-lad-line: #A88B45;
+  --zone-rad: #E8D5C0;
+  --zone-rad-line: #A8643D;
+  --zone-extreme: #DED3D8;
+  --zone-extreme-line: #8E5560;
+  /* lead aksenleri */
+  --lead-axis: #B5AC92;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 24px;
+  min-height: 100vh;
+}
+.app { max-width: 1080px; margin: 0 auto; }
+
+header {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.module-tag {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+header h1 {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+header .sub {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+.lesson-note {
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: var(--accent-bg);
+  border-left: 3px solid var(--accent-light);
+  border-radius: 2px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.lesson-note strong {
+  color: var(--accent);
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-weight: 500;
+}
+.lesson-note .formula {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  background: var(--surface);
+  padding: 2px 6px;
+  border-radius: 2px;
+  margin: 0 2px;
+}
+
+/* mod seçici */
+.mode-bar {
+  display: flex;
+  gap: 0;
+  margin-bottom: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--surface);
+  width: fit-content;
+}
+.mode-bar button {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 9px 22px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.mode-bar button:not(:last-child) {
+  border-right: 1px solid var(--border);
+}
+.mode-bar button.active {
+  background: var(--accent);
+  color: white;
+}
+
+/* ana panel: hekzaksiyel + sol; lead kartları + sağ */
+.main {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.diagram-pane, .leads-pane {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px;
+}
+.pane h2 {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--text-primary);
+}
+.pane .meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 2px 0 12px;
+  font-style: italic;
+  font-family: 'Spectral', serif;
+}
+.diagram-pane h2, .leads-pane h2 {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 15px;
+}
+.diagram-pane .meta, .leads-pane .meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 2px 0 12px;
+  font-style: italic;
+  font-family: 'Spectral', serif;
+}
+.diagram-pane svg { display: block; width: 100%; height: auto; cursor: crosshair; }
+.diagram-pane.no-drag svg { cursor: default; }
+
+.leads-pane h2 { margin-bottom: 2px; }
+.lead-row {
+  display: grid;
+  grid-template-columns: 36px 1fr 56px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--grid);
+}
+.lead-row:last-of-type { border-bottom: none; }
+.lead-name {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--text-primary);
+}
+.lead-name .lead-deg {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 400;
+  color: var(--text-muted);
+  display: block;
+  line-height: 1;
+  margin-top: 1px;
+}
+.lead-bar {
+  height: 14px;
+  background: var(--grid);
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+}
+.lead-bar::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border-strong);
+}
+.lead-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--depol);
+  transition: all 0.25s ease-out;
+}
+.lead-bar-fill.neg { background: var(--repol); }
+.lead-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  font-feature-settings: "tnum";
+  text-align: right;
+  font-weight: 500;
+}
+.lead-val.neg { color: var(--repol); }
+.lead-val.pos { color: var(--depol); }
+
+.axis-summary {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.axis-summary .label {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.axis-value {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--total);
+  font-feature-settings: "tnum";
+}
+.zone-chip {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 2px;
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-style: italic;
+  font-size: 13px;
+  border: 1px solid;
+}
+.zone-chip.normal  { color: var(--zone-normal-line);  background: var(--zone-normal);  border-color: var(--zone-normal-line); }
+.zone-chip.lad     { color: var(--zone-lad-line);     background: var(--zone-lad);     border-color: var(--zone-lad-line); }
+.zone-chip.rad     { color: var(--zone-rad-line);     background: var(--zone-rad);     border-color: var(--zone-rad-line); }
+.zone-chip.extreme { color: var(--zone-extreme-line); background: var(--zone-extreme); border-color: var(--zone-extreme-line); }
+
+/* kontroller (mod 1) */
+.controls-manual {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  display: grid;
+  grid-template-columns: 110px 1fr 70px;
+  gap: 10px 16px;
+  align-items: center;
+}
+.controls-manual .ctrl-label {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.controls-manual input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  outline: none;
+}
+.controls-manual input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px; height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.controls-manual input[type=range]::-moz-range-thumb {
+  width: 14px; height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+.controls-manual .ctrl-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  text-align: right;
+  font-feature-settings: "tnum";
+}
+.preset-controls {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.preset-controls h3 {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-style: italic;
+  margin-bottom: 10px;
+  letter-spacing: 0.02em;
+}
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.preset-btn {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 11px 8px 9px;
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  line-height: 1.2;
+}
+.preset-btn:hover {
+  background: var(--accent-bg);
+  border-color: var(--accent-light);
+}
+.preset-btn.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.preset-btn .ax {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-feature-settings: "tnum";
+  font-weight: 400;
+}
+.preset-btn.active .ax { color: rgba(255,255,255,0.78); }
+
+.clinical-note {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--total);
+  border-radius: 2px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.clinical-note .title {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--total);
+  margin-bottom: 6px;
+}
+.clinical-note .body {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+.clinical-note .body strong {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.clinical-note .mod-summary {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-strong);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-feature-settings: "tnum";
+}
+
+footer {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  font-family: 'Spectral', serif;
+  font-style: italic;
+}
+
+.hidden { display: none !important; }
+
+/* ===== Telefon / dar ekran (≤760 px) ===== */
+@media (max-width: 760px) {
+  body { padding-left: 10px !important; padding-right: 10px !important; }
+  .controls, .playback { flex-wrap: wrap; gap: 8px 10px; }
+  .controls input[type=range]:not(.speed-slider), .playback .time-slider { flex: 1 1 100%; order: 5; }
+  .phase-indicator { flex-basis: 100%; }
+  table { display: block; overflow-x: auto; max-width: 100%; }
+  svg { max-width: 100%; height: auto; }
+  .main { grid-template-columns: 1fr; }
+  .preset-row { grid-template-columns: repeat(3, 1fr); }
+  .controls-manual { grid-template-columns: 70px 1fr 56px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="module-tag">Modül 6 — Gelişmiş</div>
+  <h1>Hekzaksiyel ve QRS Aksı</h1>
+  <p class="sub">Slayt 29 · 6 ekstremite derivasyonu 30° aralıklarla · ortalama QRS vektörünün yönü = QRS aksı</p>
+  <div class="lesson-note">
+    QRS aksı, QRS süresince <strong>ortalama dipol vektörünün yönü</strong>. Matematiksel olarak
+    <span class="formula">H̄<sub>QRS</sub> = Σᵢ wᵢ·(τᵢ/2)·d̂ᵢ</span> (ventriküler bölgeler). Bu vektörün 6 ekstremite derivasyonuna izdüşümü, her derivasyondaki <em>net QRS sapması</em>. <strong>Geometri</strong> modunda vektörü manuel kontrol et — izdüşümlerin nasıl değiştiğini gör. <strong>Klinik durumlar</strong> modunda v4 motoru patolojik bölge ağırlıklarıyla çalışır; aks doğal olarak farklı zonlara kayar.
+  </div>
+</header>
+
+<div class="mode-bar" id="mode-bar">
+  <button data-mode="geometry" class="active">Geometri</button>
+  <button data-mode="clinical">Klinik durumlar</button>
+</div>
+
+<div class="main">
+  <div class="diagram-pane" id="diagram-pane">
+    <h2>Hekzaksiyel sistem</h2>
+    <div class="meta">6 ekstremite derivasyonu · aks zon arka planları · ortalama QRS vektörü</div>
+    <svg id="hex" viewBox="0 0 560 540" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="h-tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+
+  <div class="leads-pane">
+    <h2>Derivasyonlarda net QRS</h2>
+    <div class="meta">H̄<sub>QRS</sub> · l̂<sub>derivasyon</sub> — pozitif: derivasyonun + ucuna doğru</div>
+    <div id="lead-rows"></div>
+    <div class="axis-summary">
+      <span class="label">Aks</span>
+      <span class="axis-value" id="axis-value">+41°</span>
+      <span class="zone-chip normal" id="zone-chip">Normal</span>
+    </div>
+  </div>
+</div>
+
+<!-- Mod 1: Geometri kontrolleri -->
+<div class="controls-manual" id="manual-controls">
+  <span class="ctrl-label">|H̄|</span>
+  <input type="range" id="mag-slider" min="5" max="60" value="33" step="0.5">
+  <span class="ctrl-val" id="mag-val">33.0</span>
+  <span class="ctrl-label">Açı (α)</span>
+  <input type="range" id="ang-slider" min="-180" max="180" value="41" step="1">
+  <span class="ctrl-val" id="ang-val">+41°</span>
+</div>
+
+<!-- Mod 2: Klinik durum seçenekleri -->
+<div class="preset-controls hidden" id="preset-controls">
+  <h3>Klinik durumlar (v4 ventriküler ağırlık çarpanları)</h3>
+  <div class="preset-row" id="preset-row"></div>
+</div>
+
+<div class="clinical-note hidden" id="clinical-note">
+  <div class="title" id="clinical-title">Normal sinüs ritmi</div>
+  <div class="body" id="clinical-body"></div>
+  <div class="mod-summary" id="mod-summary"></div>
+</div>
+
+<footer>
+  Akdeniz Üniversitesi Tıp Fakültesi · EKG Temelleri ve Einthoven Üçgeni · Modül 6 v1
+</footer>
+
+</div>
+
+<script>
+(function() {
+  const ns = 'http://www.w3.org/2000/svg';
+
+  // ============================================================
+  // Modeller
+  // ============================================================
+  const ventricularRegions = [
+    { id:'S',   tau:25, dir:-130, w:0.20 },
+    { id:'RV',  tau:45, dir: 95,  w:0.45 },
+    { id:'LVA', tau:45, dir: 65,  w:0.85 },
+    { id:'LVM', tau:45, dir: 20,  w:0.55 },
+    { id:'LVB', tau:42, dir:-30,  w:0.40 },
+    { id:'LVP', tau:35, dir:-80,  w:0.20 }
+  ];
+
+  // Hekzaksiyel 6 ekstremite derivasyonu
+  const leads = [
+    { name:'I',   dir:0    },
+    { name:'aVL', dir:-30  },
+    { name:'aVR', dir:-150 },
+    { name:'II',  dir:60   },
+    { name:'aVF', dir:90   },
+    { name:'III', dir:120  }
+  ];
+
+  // Aks zonları (hex panelinde arka plan sektörleri)
+  // Normal: -30° to +90°, LAD: -90° to -30°, RAD: +90° to +180°, Ekstrem: +/-180° to -90°
+  const zones = [
+    { id:'normal',  start:-30,  end:90,   label:'Normal',  cssClass:'normal' },
+    { id:'lad',     start:-90,  end:-30,  label:'LAD',     cssClass:'lad' },
+    { id:'rad',     start:90,   end:180,  label:'RAD',     cssClass:'rad' },
+    { id:'extreme', start:-180, end:-90,  label:'Ekstrem', cssClass:'extreme' }
+  ];
+
+  // Patoloji preset'leri
+  const presets = [
+    {
+      id:'normal',
+      label:'Normal',
+      target:'+41°',
+      mods:{},
+      title:'Normal sinüs ritmi',
+      body:'Sağlıklı yetişkin. Ventriküler depolarizasyon sol ventriküle ağırlık verecek şekilde aşağı-sola yöneliyor. <strong>Lead I ve aVF her ikisi de pozitif</strong> — normal aks zonu.'
+    },
+    {
+      id:'lad',
+      label:'LAD',
+      target:'−38°',
+      mods:{ RV:{w:0.2}, LVA:{w:0.1}, LVM:{w:0.2}, LVB:{w:3.5}, LVP:{w:3.0} },
+      title:'Sol aks sapması — Sol ön fasiküler blok',
+      body:'Sol ön fasikül iletim bozukluğu. LV apikal ve mid-anterior depolarizasyon ileri derecede zayıflamış; LV bazal/posterior duvar baskın hale geliyor (geç ve <em>yukarı-sola</em> yönelik vektör). <strong>Lead I pozitif kalır, aVF negatife döner</strong> — klasik LAD imzası.'
+    },
+    {
+      id:'rad',
+      label:'RAD',
+      target:'+101°',
+      mods:{ RV:{w:3.5,dir:120}, LVA:{w:0.3}, LVM:{w:0.3} },
+      title:'Sağ aks sapması — Sağ ventrikül hipertrofisi',
+      body:'Kronik basınç yükü (pulmoner hipertansiyon, KOAH, konjenital). RV kütlesi artmış; depolarizasyon paterni sağa ve aşağıya doğru kayıyor. <strong>Lead I negatife döner, aVF pozitif kalır</strong> — RAD imzası.'
+    },
+    {
+      id:'mi',
+      label:'MI',
+      target:'−36°',
+      mods:{ LVA:{w:0}, LVM:{w:0.1}, LVB:{w:1.4}, LVP:{w:3.0} },
+      title:'Geçirilmiş ön yüz miyokard enfarktüsü',
+      body:'Aylar önce yaşanan ön yüz transmural enfarkt. LV apeksi (LVA) elektrik üretmez, LV mid-anterior (LVM) kısmi etkilenmiş; çevre duvar (bazal, posterior) zamanla kompansatuar baskınlaşmış. <strong>Lead I pozitif kalır, aVF negatife döner</strong> — frontal düzlemde sol aks sapması (LAD ile aynı zon, farklı mekanizma: burada <em>kütle kaybı + remodeling</em>, LAD\'de aktivasyon sırası bozulması).'
+    },
+    {
+      id:'extreme',
+      label:'Ekstrem',
+      target:'−118°',
+      mods:{ RV:{w:0.1}, LVA:{w:1,dir:-130}, LVM:{w:0.1}, LVB:{w:0.1}, LVP:{w:1.5} },
+      title:'Ekstrem aks — Ventriküler erken atım (PVC, apikal ektopik odak)',
+      body:'Sinüs uyarısından önce LV apeksindeki ektopik odaktan çıkan tek bir ventriküler erken atım (PVC). Depolarizasyon retrograd olarak <em>apekstan bazise</em> doğru yayılıyor — vektör yukarı-sağa (kuzey-batı kuadran). <strong>Lead I ve aVF her ikisi de negatif</strong> — "no man\'s land" / ekstrem aks.'
+    },
+    {
+      id:'lbbb',
+      label:'LBBB',
+      target:'~+27°',
+      mods:{ S:{w:0.1}, RV:{w:0.3}, LVA:{w:0.85}, LVM:{w:0.85,dir:5}, LVB:{w:0.85,dir:-25}, LVP:{w:0.85} },
+      title:'Sol dal bloku — gecikmiş LV depolarizasyonu',
+      body:'Sol dal iletim bloğu. Septumun normal sağdan-sola depolarizasyonu kaybolur (klasik septal Q dalgaları silinir); LV depolarizasyonu sağ ventrikülden başlar ve diffüz olarak gecikmiş şekilde ilerler. <strong>QRS uzar (>120 ms)</strong>; frontal aks genellikle normal/hafif sola kayar. <em>Modül 6\'da: aks değişimi modest. Klasik bulgular V<sub>1</sub>\'de geniş QS ve V<sub>6</sub>\'da notched R\'dir — bu Modül 7\'de gözlemlenir.</em>'
+    },
+    {
+      id:'rbbb',
+      label:'RBBB',
+      target:'~+60°',
+      mods:{ RV:{w:2.2,dir:105}, LVP:{w:0.8} },
+      title:'Sağ dal bloku — gecikmiş RV depolarizasyonu',
+      body:'Sağ dal iletim bloğu. LV önce normal aktive olur; RV daha geç ve diffüz şekilde aktive olur (geç sağ vektör güçlenir). <strong>QRS uzar (>120 ms)</strong>; frontal aks normal kalır ya da sağa hafif kayar. <em>Modül 6\'da: aks değişimi normal sınır içinde. Klasik bulgular V<sub>1</sub>\'de RSR\' (M-şekli) ve V<sub>6</sub>\'da geniş S\'dir — bu Modül 7\'de gözlemlenir.</em>'
+    },
+    {
+      id:'hyperk',
+      label:'Hiperkalemi',
+      target:'+41° (≈ Normal)',
+      mods:{ T1:{w:2.2}, T2:{w:2.0} },
+      title:'Hiperkalemi — sivri T dalgaları',
+      body:'Serum K⁺ artışı (>5.5 mEq/L). Repolarizasyon değişiklikleri ön plandadır: T dalgaları yüksek, sivri ve dar tabanlı ("peaked T") hâle gelir. <strong>Frontal QRS aksı değişmez</strong> — Modül 6\'da Normal preset\'iyle birebir aynı görünür. Klasik bulgu T morfolojisindedir; Modül 7\'de gözlemlenir. İleri evrelerde QRS uzar, P dalgası silinir, sine-wave EKG\'ye ilerler.'
+    }
+  ];
+
+  // ============================================================
+  // Hesaplama
+  // ============================================================
+  function averageAxis(mods = {}) {
+    let x = 0, y = 0;
+    for (const r of ventricularRegions) {
+      const m = mods[r.id] || {};
+      const wm = (m.w !== undefined ? m.w : 1) * r.w;
+      const dirm = (m.dir !== undefined ? m.dir : r.dir);
+      const integral = wm * r.tau / 2;
+      const rad = dirm * Math.PI / 180;
+      x += integral * Math.cos(rad);
+      y += integral * Math.sin(rad);
+    }
+    const mag = Math.sqrt(x*x + y*y);
+    const ang = Math.atan2(y, x) * 180 / Math.PI;
+    return { x, y, mag, ang };
+  }
+
+  function projection(x, y, leadDir) {
+    const rad = leadDir * Math.PI / 180;
+    return x * Math.cos(rad) + y * Math.sin(rad);
+  }
+
+  function zoneFor(ang) {
+    if (ang >= -30 && ang <= 90) return zones[0];
+    if (ang > -90 && ang < -30)  return zones[1];
+    if (ang > 90 && ang <= 180)  return zones[2];
+    return zones[3];
+  }
+
+  // ============================================================
+  // Hekzaksiyel diyagram kurulumu (statik)
+  // ============================================================
+  const hex = document.getElementById('hex');
+  const HX = 280, HY = 270, RAD_OUTER = 220, RAD_INNER = 195;
+
+  // 1. Aks zon arka plan sektörleri (radial sektörler)
+  function sectorPath(cx, cy, r, startDeg, endDeg) {
+    const startRad = startDeg * Math.PI / 180;
+    const endRad = endDeg * Math.PI / 180;
+    const x1 = cx + r * Math.cos(startRad);
+    const y1 = cy + r * Math.sin(startRad);
+    const x2 = cx + r * Math.cos(endRad);
+    const y2 = cy + r * Math.sin(endRad);
+    const arcSweep = (endDeg - startDeg) > 180 ? 1 : 0;
+    return `M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${arcSweep} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z`;
+  }
+
+  const zoneColors = {
+    normal:  { fill:'var(--zone-normal)',  stroke:'var(--zone-normal-line)' },
+    lad:     { fill:'var(--zone-lad)',     stroke:'var(--zone-lad-line)' },
+    rad:     { fill:'var(--zone-rad)',     stroke:'var(--zone-rad-line)' },
+    extreme: { fill:'var(--zone-extreme)', stroke:'var(--zone-extreme-line)' }
+  };
+
+  // Zonları çiz (renk dolgu, kenar yok — daha sakin)
+  for (const z of zones) {
+    let s = z.start, e = z.end;
+    // Ekstrem zonu -180 → -90 (CCW yarımdaki üst yarı) — düz sektör yeterli
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', sectorPath(HX, HY, RAD_OUTER, s, e));
+    path.setAttribute('fill', zoneColors[z.id].fill);
+    path.setAttribute('opacity', '0.45');
+    hex.appendChild(path);
+  }
+
+  // İç beyaz daire (zonların merkez kısmını yumuşatır)
+  const innerWhite = document.createElementNS(ns, 'circle');
+  innerWhite.setAttribute('cx', HX); innerWhite.setAttribute('cy', HY);
+  innerWhite.setAttribute('r', '32'); innerWhite.setAttribute('fill', 'var(--surface)');
+  hex.appendChild(innerWhite);
+
+  // Zon etiketleri (sektörlerin ortasında)
+  const zoneLabels = [
+    { id:'normal',  mid:30,   txt:'Normal' },
+    { id:'lad',     mid:-60,  txt:'LAD' },
+    { id:'rad',     mid:135,  txt:'RAD' },
+    { id:'extreme', mid:-135, txt:'Ekstrem' }
+  ];
+  for (const zl of zoneLabels) {
+    const rad = zl.mid * Math.PI / 180;
+    const lx = HX + 175 * Math.cos(rad);
+    const ly = HY + 175 * Math.sin(rad);
+    const t = document.createElementNS(ns, 'text');
+    t.setAttribute('x', lx.toFixed(1)); t.setAttribute('y', (ly + 4).toFixed(1));
+    t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('font-size', '12.5'); t.setAttribute('font-family', 'Spectral, serif');
+    t.setAttribute('font-style', 'italic'); t.setAttribute('font-weight', '500');
+    t.setAttribute('fill', zoneColors[zl.id].stroke);
+    t.setAttribute('opacity', '0.65');
+    t.textContent = zl.txt;
+    hex.appendChild(t);
+  }
+
+  // Konsantrik dereler — magnitude referansı
+  for (const r of [60, 120, 180]) {
+    const c = document.createElementNS(ns, 'circle');
+    c.setAttribute('cx', HX); c.setAttribute('cy', HY); c.setAttribute('r', r);
+    c.setAttribute('fill', 'none'); c.setAttribute('stroke', 'var(--lead-axis)');
+    c.setAttribute('stroke-width', '0.4'); c.setAttribute('opacity', '0.4');
+    c.setAttribute('stroke-dasharray', '2 3');
+    hex.appendChild(c);
+  }
+
+  // 6 derivasyon ekseni (uçtan uca çapraz çizgi)
+  for (const l of leads) {
+    const rad = l.dir * Math.PI / 180;
+    const dx = Math.cos(rad), dy = Math.sin(rad);
+    const line = document.createElementNS(ns, 'line');
+    line.setAttribute('x1', (HX - RAD_INNER * dx).toFixed(1));
+    line.setAttribute('y1', (HY - RAD_INNER * dy).toFixed(1));
+    line.setAttribute('x2', (HX + RAD_INNER * dx).toFixed(1));
+    line.setAttribute('y2', (HY + RAD_INNER * dy).toFixed(1));
+    line.setAttribute('stroke', 'var(--lead-axis)');
+    line.setAttribute('stroke-width', '0.7');
+    line.setAttribute('opacity', '0.75');
+    hex.appendChild(line);
+
+    // Pozitif uç etiketi
+    const lblX = HX + (RAD_INNER + 18) * dx;
+    const lblY = HY + (RAD_INNER + 18) * dy;
+    const lbl = document.createElementNS(ns, 'text');
+    lbl.setAttribute('x', lblX.toFixed(1)); lbl.setAttribute('y', (lblY + 4).toFixed(1));
+    lbl.setAttribute('text-anchor', 'middle');
+    lbl.setAttribute('font-size', '13'); lbl.setAttribute('font-family', 'Spectral, serif');
+    lbl.setAttribute('font-style', 'italic'); lbl.setAttribute('font-weight', '500');
+    lbl.setAttribute('fill', 'var(--text-primary)');
+    lbl.textContent = l.name;
+    hex.appendChild(lbl);
+
+    // Negatif uç ufak işaret + derece
+    const negX = HX - (RAD_INNER + 14) * dx;
+    const negY = HY - (RAD_INNER + 14) * dy;
+    const neg = document.createElementNS(ns, 'text');
+    neg.setAttribute('x', negX.toFixed(1)); neg.setAttribute('y', (negY + 3).toFixed(1));
+    neg.setAttribute('text-anchor', 'middle');
+    neg.setAttribute('font-size', '9'); neg.setAttribute('font-family', 'IBM Plex Mono, monospace');
+    neg.setAttribute('fill', 'var(--text-muted)');
+    neg.textContent = '−' + l.name;
+    hex.appendChild(neg);
+
+    // Derece (pozitif uç altında küçük)
+    const degTxt = document.createElementNS(ns, 'text');
+    degTxt.setAttribute('x', lblX.toFixed(1));
+    degTxt.setAttribute('y', (lblY + 18).toFixed(1));
+    degTxt.setAttribute('text-anchor', 'middle');
+    degTxt.setAttribute('font-size', '10'); degTxt.setAttribute('font-family', 'IBM Plex Mono, monospace');
+    degTxt.setAttribute('fill', 'var(--text-muted)');
+    degTxt.textContent = (l.dir > 0 ? '+' : '') + l.dir + '°';
+    hex.appendChild(degTxt);
+  }
+
+  // Her derivasyon için projeksiyon segmenti (origin'den projeksiyon ayağına; runtime'da güncellenecek)
+  for (const l of leads) {
+    const seg = document.createElementNS(ns, 'line');
+    seg.setAttribute('x1', HX); seg.setAttribute('y1', HY);
+    seg.setAttribute('x2', HX); seg.setAttribute('y2', HY);
+    seg.setAttribute('stroke', 'var(--depol)');
+    seg.setAttribute('stroke-width', '4');
+    seg.setAttribute('stroke-linecap', 'round');
+    seg.setAttribute('opacity', '0.85');
+    seg.id = 'proj-' + l.name;
+    hex.appendChild(seg);
+
+    // Perpendiküler kesik çizgi (vektör ucundan projeksiyon ayağına)
+    const perp = document.createElementNS(ns, 'line');
+    perp.setAttribute('x1', HX); perp.setAttribute('y1', HY);
+    perp.setAttribute('x2', HX); perp.setAttribute('y2', HY);
+    perp.setAttribute('stroke', 'var(--text-muted)');
+    perp.setAttribute('stroke-width', '0.8');
+    perp.setAttribute('stroke-dasharray', '3 2');
+    perp.setAttribute('opacity', '0.5');
+    perp.id = 'perp-' + l.name;
+    hex.appendChild(perp);
+  }
+
+  // Merkez işareti
+  const center = document.createElementNS(ns, 'circle');
+  center.setAttribute('cx', HX); center.setAttribute('cy', HY);
+  center.setAttribute('r', '3'); center.setAttribute('fill', 'var(--total)');
+  hex.appendChild(center);
+
+  // Ortalama QRS vektörü
+  const hArrow = document.createElementNS(ns, 'line');
+  hArrow.setAttribute('x1', HX); hArrow.setAttribute('y1', HY);
+  hArrow.setAttribute('x2', HX); hArrow.setAttribute('y2', HY);
+  hArrow.setAttribute('stroke', 'var(--total)');
+  hArrow.setAttribute('stroke-width', '4');
+  hArrow.setAttribute('stroke-linecap', 'round');
+  hArrow.setAttribute('marker-end', 'url(#h-tip)');
+  hex.appendChild(hArrow);
+
+  // Vektör tutamacı (sürüklenebilir nokta — sadece geometry modunda)
+  const handle = document.createElementNS(ns, 'circle');
+  handle.setAttribute('cx', HX); handle.setAttribute('cy', HY);
+  handle.setAttribute('r', '7');
+  handle.setAttribute('fill', 'var(--total)');
+  handle.setAttribute('stroke', 'var(--surface)');
+  handle.setAttribute('stroke-width', '2');
+  handle.style.cursor = 'grab';
+  hex.appendChild(handle);
+
+  // ============================================================
+  // Lead kartları
+  // ============================================================
+  const leadRowsContainer = document.getElementById('lead-rows');
+  for (const l of leads) {
+    const row = document.createElement('div');
+    row.className = 'lead-row';
+    row.innerHTML = `
+      <span class="lead-name">${l.name}<span class="lead-deg">${(l.dir > 0 ? '+' : '') + l.dir}°</span></span>
+      <div class="lead-bar"><div class="lead-bar-fill" id="bar-${l.name}"></div></div>
+      <span class="lead-val" id="val-${l.name}">+0.00</span>
+    `;
+    leadRowsContainer.appendChild(row);
+  }
+
+  // ============================================================
+  // Durum
+  // ============================================================
+  let mode = 'geometry';
+  let manualMag = 33.0;
+  let manualAng = 41.0;
+  let currentPreset = presets[0];
+  // Magnitude görselleştirme ölçeği — diyagramda 1 birim = ~3.5 px (33 birim ≈ 115 px, çevrenin %50'si)
+  const magScale = 3.5;
+
+  // ============================================================
+  // Ana güncelleme
+  // ============================================================
+  const axisValueEl = document.getElementById('axis-value');
+  const zoneChipEl = document.getElementById('zone-chip');
+  const magValEl = document.getElementById('mag-val');
+  const angValEl = document.getElementById('ang-val');
+  const magSlider = document.getElementById('mag-slider');
+  const angSlider = document.getElementById('ang-slider');
+
+  function update() {
+    let x, y, mag, ang;
+    if (mode === 'geometry') {
+      mag = manualMag;
+      ang = manualAng;
+      const rad = ang * Math.PI / 180;
+      x = mag * Math.cos(rad);
+      y = mag * Math.sin(rad);
+    } else {
+      const r = averageAxis(currentPreset.mods);
+      x = r.x; y = r.y; mag = r.mag; ang = r.ang;
+    }
+
+    // Vektör görselleştir
+    const tipX = HX + x * magScale;
+    const tipY = HY + y * magScale;
+    hArrow.setAttribute('x2', tipX.toFixed(1));
+    hArrow.setAttribute('y2', tipY.toFixed(1));
+    handle.setAttribute('cx', tipX.toFixed(1));
+    handle.setAttribute('cy', tipY.toFixed(1));
+
+    // Aks değeri ve zon
+    const angDisp = (ang >= 0 ? '+' : '') + ang.toFixed(0) + '°';
+    axisValueEl.textContent = angDisp;
+    const z = zoneFor(ang);
+    zoneChipEl.textContent = z.label;
+    zoneChipEl.className = 'zone-chip ' + z.cssClass;
+
+    // 6 derivasyon projeksiyonları
+    for (const l of leads) {
+      const p = projection(x, y, l.dir);
+      // Bar
+      const barFill = document.getElementById('bar-' + l.name);
+      const valEl = document.getElementById('val-' + l.name);
+      // Net QRS değer aralığı yaklaşık -50 to +50, bara normalize et
+      const maxVisual = 50;
+      const pct = Math.max(-1, Math.min(1, p / maxVisual));
+      if (pct >= 0) {
+        barFill.style.left = '50%';
+        barFill.style.width = (pct * 50) + '%';
+        barFill.classList.remove('neg');
+      } else {
+        barFill.style.left = (50 + pct * 50) + '%';
+        barFill.style.width = (-pct * 50) + '%';
+        barFill.classList.add('neg');
+      }
+      // Numerik (ölçeklendirilmiş, klinik mV benzeri görünüm için /25)
+      const displayVal = p / 25;
+      valEl.textContent = (displayVal >= 0 ? '+' : '') + displayVal.toFixed(2);
+      valEl.className = 'lead-val ' + (displayVal >= 0 ? 'pos' : 'neg');
+
+      // Diagramda projeksiyon segmenti
+      const seg = document.getElementById('proj-' + l.name);
+      const rad = l.dir * Math.PI / 180;
+      const footX = HX + p * magScale * Math.cos(rad);
+      const footY = HY + p * magScale * Math.sin(rad);
+      seg.setAttribute('x2', footX.toFixed(1));
+      seg.setAttribute('y2', footY.toFixed(1));
+      seg.setAttribute('stroke', p >= 0 ? 'var(--depol)' : 'var(--repol)');
+      seg.setAttribute('opacity', Math.min(0.7, 0.25 + Math.abs(p) / 80).toFixed(2));
+
+      // Perpendiküler kesik çizgi (vektör ucundan projeksiyon ayağına)
+      const perp = document.getElementById('perp-' + l.name);
+      perp.setAttribute('x1', tipX.toFixed(1));
+      perp.setAttribute('y1', tipY.toFixed(1));
+      perp.setAttribute('x2', footX.toFixed(1));
+      perp.setAttribute('y2', footY.toFixed(1));
+      perp.setAttribute('opacity', mag > 3 ? '0.4' : '0');
+    }
+
+    // Mod 1 slider'ları (mod 2'de senkron tutuluyor ama disable)
+    if (mode === 'geometry') {
+      magValEl.textContent = mag.toFixed(1);
+      angValEl.textContent = (ang >= 0 ? '+' : '') + ang.toFixed(0) + '°';
+    } else {
+      // Slider'lar mod 2'de gizli zaten
+    }
+  }
+
+  // ============================================================
+  // Mod 1: Slider'lar + tutamacı sürükleme
+  // ============================================================
+  magSlider.addEventListener('input', e => {
+    manualMag = +e.target.value;
+    update();
+  });
+  angSlider.addEventListener('input', e => {
+    manualAng = +e.target.value;
+    update();
+  });
+
+  // Sürükleme (SVG koordinat uzayında)
+  function svgPoint(evt) {
+    const pt = hex.createSVGPoint();
+    pt.x = evt.clientX; pt.y = evt.clientY;
+    return pt.matrixTransform(hex.getScreenCTM().inverse());
+  }
+  let dragging = false;
+  function startDrag(e) {
+    if (mode !== 'geometry') return;
+    dragging = true;
+    handle.style.cursor = 'grabbing';
+    e.preventDefault();
+  }
+  function onDrag(e) {
+    if (!dragging) return;
+    const p = svgPoint(e.touches ? e.touches[0] : e);
+    const dx = p.x - HX, dy = p.y - HY;
+    const newMag = Math.min(60, Math.max(5, Math.sqrt(dx*dx + dy*dy) / magScale));
+    const newAng = Math.atan2(dy, dx) * 180 / Math.PI;
+    manualMag = newMag;
+    manualAng = newAng;
+    magSlider.value = newMag.toFixed(1);
+    angSlider.value = Math.round(newAng);
+    update();
+  }
+  function endDrag() {
+    dragging = false;
+    handle.style.cursor = 'grab';
+  }
+  handle.addEventListener('mousedown', startDrag);
+  handle.addEventListener('touchstart', startDrag);
+  hex.addEventListener('mousedown', e => { if (mode === 'geometry' && e.target.tagName !== 'circle') startDrag(e); });
+  window.addEventListener('mousemove', onDrag);
+  window.addEventListener('touchmove', onDrag);
+  window.addEventListener('mouseup', endDrag);
+  window.addEventListener('touchend', endDrag);
+
+  // ============================================================
+  // Mod 2: Patoloji preset'leri
+  // ============================================================
+  const presetRow = document.getElementById('preset-row');
+  presets.forEach((p, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'preset-btn' + (idx === 0 ? ' active' : '');
+    btn.innerHTML = `${p.label}<span class="ax">${p.target}</span>`;
+    btn.addEventListener('click', () => {
+      currentPreset = p;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateClinicalNote();
+      update();
+    });
+    presetRow.appendChild(btn);
+  });
+
+  function modSummary(mods) {
+    const keys = Object.keys(mods);
+    if (keys.length === 0) return 'tüm v4 ağırlıkları korundu';
+    return 'ağırlık çarpanları: ' + keys.map(k => {
+      const m = mods[k];
+      const parts = [];
+      if (m.w !== undefined) parts.push('w×' + m.w);
+      if (m.dir !== undefined) parts.push('dir→' + m.dir + '°');
+      return k + ' (' + parts.join(', ') + ')';
+    }).join(' · ');
+  }
+
+  function updateClinicalNote() {
+    document.getElementById('clinical-title').textContent = currentPreset.title;
+    document.getElementById('clinical-body').innerHTML = currentPreset.body;
+    document.getElementById('mod-summary').textContent = modSummary(currentPreset.mods);
+  }
+
+  // ============================================================
+  // Mod değişimi
+  // ============================================================
+  const modeBar = document.getElementById('mode-bar');
+  const manualControls = document.getElementById('manual-controls');
+  const presetControls = document.getElementById('preset-controls');
+  const clinicalNote = document.getElementById('clinical-note');
+  const diagramPane = document.getElementById('diagram-pane');
+
+  modeBar.addEventListener('click', e => {
+    if (e.target.tagName !== 'BUTTON') return;
+    mode = e.target.dataset.mode;
+    document.querySelectorAll('.mode-bar button').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+
+    if (mode === 'geometry') {
+      manualControls.classList.remove('hidden');
+      presetControls.classList.add('hidden');
+      clinicalNote.classList.add('hidden');
+      diagramPane.classList.remove('no-drag');
+      handle.style.display = '';
+    } else {
+      manualControls.classList.add('hidden');
+      presetControls.classList.remove('hidden');
+      clinicalNote.classList.remove('hidden');
+      diagramPane.classList.add('no-drag');
+      handle.style.display = 'none';
+      updateClinicalNote();
+    }
+    update();
+  });
+
+  // İlk açılış
+  update();
+
+  // Pratik portalından gelindiyse klinik durum moduna geçip hastanın durumunu seç
+  const urlDurum = new URLSearchParams(location.search).get('durum');
+  const urlIdx = presets.findIndex(p => p.id === urlDurum);
+  if (urlIdx >= 0) {
+    modeBar.querySelector('button[data-mode="clinical"]').click();
+    presetRow.querySelectorAll('.preset-btn')[urlIdx].click();
+  }
+})();
+</script>
+</body>
+</html>

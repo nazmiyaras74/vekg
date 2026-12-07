@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="fonts/fonts.css">
+<title>Modül 5 — Vektör Loop (VKG)</title>
+<style>
+:root {
+  --bg: #FAF8F3;
+  --surface: #FFFFFF;
+  --border: #E8E3D7;
+  --border-strong: #C8C0A8;
+  --text-primary: #2C2C2A;
+  --text-secondary: #6B6B65;
+  --text-muted: #9A9A92;
+  --accent: #6B2C1A;
+  --accent-light: #C97052;
+  --accent-bg: #FAECE7;
+  --total: #2E2C6B;
+  --total-light: #7F77DD;
+  --depol: #993C1D;
+  --repol: #534AB7;
+  --p-color: #C97052;
+  --qrs-color: #993C1D;
+  --t-color: #534AB7;
+  --grid: #F0EBE0;
+  --lead-axis: #B5AC92;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 24px;
+  min-height: 100vh;
+}
+.app { max-width: 1080px; margin: 0 auto; }
+
+header {
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.module-tag {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+header h1 {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+}
+header .sub {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+.lesson-note {
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: var(--accent-bg);
+  border-left: 3px solid var(--accent-light);
+  border-radius: 2px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.lesson-note strong {
+  color: var(--accent);
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-weight: 500;
+}
+.lesson-note .formula {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  background: var(--surface);
+  padding: 2px 6px;
+  border-radius: 2px;
+  margin: 0 2px;
+}
+.lesson-note .legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 10px;
+  font-size: 12.5px;
+}
+.legend-swatch {
+  width: 14px; height: 3px;
+  display: inline-block;
+  border-radius: 2px;
+}
+
+/* Preset bar */
+.preset-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.preset-bar .title {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.preset-btn {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 8px 8px;
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  line-height: 1.2;
+}
+.preset-btn:hover {
+  background: var(--accent-bg);
+  border-color: var(--accent-light);
+}
+.preset-btn.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.preset-btn .ax {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-feature-settings: "tnum";
+  font-weight: 400;
+}
+.preset-btn.active .ax { color: rgba(255,255,255,0.78); }
+
+/* Main: VKG + metrics */
+.main {
+  display: grid;
+  grid-template-columns: 1fr 348px;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.pane {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px;
+}
+.pane h2 {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 15px;
+}
+.pane .meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 2px 0 12px;
+  font-style: italic;
+  font-family: 'Spectral', serif;
+}
+.vkg-pane svg { display: block; width: 100%; height: auto; }
+
+/* Metrics */
+.metrics-pane h2 { margin-bottom: 12px; }
+.phase-card {
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 3px;
+  border-left: 3px solid;
+  background: rgba(0,0,0,0.015);
+}
+.phase-card.p   { border-left-color: var(--p-color); }
+.phase-card.qrs { border-left-color: var(--qrs-color); }
+.phase-card.t   { border-left-color: var(--t-color); }
+
+.phase-card .phase-title {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.phase-card .phase-title.p   { color: var(--p-color); }
+.phase-card .phase-title.qrs { color: var(--qrs-color); }
+.phase-card .phase-title.t   { color: var(--t-color); }
+
+.phase-metrics {
+  display: grid;
+  grid-template-columns: 56px 1fr 50px 1fr;
+  gap: 4px 8px;
+  font-size: 11.5px;
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--text-secondary);
+  font-feature-settings: "tnum";
+}
+.phase-metrics .lbl {
+  color: var(--text-muted);
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 12px;
+}
+.phase-metrics .val {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.concordance-card {
+  padding: 11px 12px;
+  border-radius: 3px;
+  background: var(--accent-bg);
+  border-left: 3px solid var(--total);
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-top: 10px;
+}
+.concordance-card .label {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  color: var(--total);
+  display: block;
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+.concordance-card .value {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 500;
+  font-feature-settings: "tnum";
+}
+.concordance-card .verdict {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 12px;
+  font-weight: 500;
+}
+.concordance-card .verdict.concordant {
+  color: #4A7250;
+  background: #DCE8DD;
+}
+.concordance-card .verdict.borderline {
+  color: #8A6A30;
+  background: #ECE3CB;
+}
+.concordance-card .verdict.discordant {
+  color: #7A3F2C;
+  background: #ECD5C5;
+}
+
+/* Playback */
+.playback {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+button.pb {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 7px 16px;
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s;
+  min-width: 44px;
+}
+button.pb:hover {
+  background: var(--accent-bg);
+  border-color: var(--accent-light);
+}
+button.pb.primary {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+  min-width: 96px;
+}
+button.pb.primary:hover { background: var(--accent-light); border-color: var(--accent-light); }
+input[type=range].time-slider {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  outline: none;
+}
+input[type=range].time-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px; height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+}
+input[type=range].time-slider::-moz-range-thumb {
+  width: 14px; height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+.playback .speed-label {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  color: var(--text-muted);
+  font-size: 12px;
+  margin-left: 4px;
+}
+input[type=range].speed-slider {
+  flex: 0 0 72px;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  outline: none;
+}
+input[type=range].speed-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px; height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+}
+input[type=range].speed-slider::-moz-range-thumb {
+  width: 14px; height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+.playback .speed-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 500;
+  min-width: 38px;
+}
+.time-display {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-feature-settings: "tnum";
+  min-width: 76px;
+  text-align: right;
+}
+.phase-indicator {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--text-secondary);
+  min-width: 220px;
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+}
+.phase-indicator strong {
+  font-weight: 500;
+  font-style: normal;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+.phase-indicator.p   strong { color: var(--p-color); }
+.phase-indicator.qrs strong { color: var(--qrs-color); }
+.phase-indicator.t   strong { color: var(--t-color); }
+.phase-indicator.silent strong { color: var(--text-muted); }
+
+/* Clinical note */
+.clinical-note {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--total);
+  border-radius: 2px;
+  padding: 14px 16px;
+}
+.clinical-note .title {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--total);
+  margin-bottom: 6px;
+}
+.clinical-note .body {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.clinical-note .body strong {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.clinical-note .body em {
+  color: var(--text-primary);
+  font-style: italic;
+  font-family: 'Spectral', serif;
+}
+.clinical-note .morphology {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-strong);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+.clinical-note .morphology .lbl {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  color: var(--accent);
+}
+
+footer {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  font-family: 'Spectral', serif;
+  font-style: italic;
+}
+
+/* ===== Telefon / dar ekran (≤760 px) ===== */
+@media (max-width: 760px) {
+  body { padding-left: 10px !important; padding-right: 10px !important; }
+  .controls, .playback { flex-wrap: wrap; gap: 8px 10px; }
+  .controls input[type=range]:not(.speed-slider), .playback .time-slider { flex: 1 1 100%; order: 5; }
+  .phase-indicator { flex-basis: 100%; }
+  table { display: block; overflow-x: auto; max-width: 100%; }
+  svg { max-width: 100%; height: auto; }
+  .main { grid-template-columns: 1fr; }
+  .preset-row { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="module-tag">Modül 5 — Gelişmiş</div>
+  <h1>Vektör Loop (VKG)</h1>
+  <p class="sub">Slayt 28 · frontal düzlemde dipol vektörünün ucu zamanla bir loop çizer · P, QRS, T üç alt-loop</p>
+  <div class="lesson-note">
+    Dipol vektörü <span class="formula">H̄(t) = (H<sub>x</sub>(t), H<sub>y</sub>(t))</span> kalp döngüsü boyunca uzayda bir <strong>kapalı yörünge</strong> çizer — bu yörünge <em>vektörkardiyogram</em>. Frontal düzlemde X ekseni Lead I yönüne, Y ekseni aVF yönüne paralel. Üç alt-loop:
+    <span class="legend"><span class="legend-swatch" style="background:var(--p-color)"></span> P loop</span>
+    <span class="legend"><span class="legend-swatch" style="background:var(--qrs-color)"></span> QRS loop</span>
+    <span class="legend"><span class="legend-swatch" style="background:var(--t-color)"></span> T loop</span>
+    — loop'un yönü (CW/CCW), büyüklüğü, alanı ve QRS-T açısı klinik imzadır. Klinik durumlarla loop morfolojisinin nasıl değiştiğini gör (Modül 6 ile köprü).
+  </div>
+</header>
+
+<div class="preset-bar">
+  <div class="title">Klinik durumlar — v4 ventriküler ağırlık çarpanları</div>
+  <div class="preset-row" id="preset-row"></div>
+</div>
+
+<div class="main">
+  <div class="pane vkg-pane">
+    <h2>Vektör loop — frontal düzlem</h2>
+    <div class="meta">Lead I yatay (+x = hastanın solu) · aVF dikey (+y = aşağı) · referans çemberler: 0.5, 1.0, 1.5 mV</div>
+    <svg id="vkg" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="qrs-tip" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+          <path d="M2 1L8 5L2 9" fill="var(--qrs-color)" stroke="none"/>
+        </marker>
+        <marker id="p-tip" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M2 1L8 5L2 9" fill="var(--p-color)" stroke="none"/>
+        </marker>
+        <marker id="t-tip" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M2 1L8 5L2 9" fill="var(--t-color)" stroke="none"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+
+  <div class="pane metrics-pane">
+    <h2>Loop metrikleri</h2>
+
+    <div class="phase-card p">
+      <div class="phase-title p">P loop</div>
+      <div class="phase-metrics">
+        <span class="lbl">Maks</span><span class="val" id="p-max">— mV</span>
+        <span class="lbl">@</span><span class="val" id="p-maxang">—°</span>
+        <span class="lbl">Ortalama</span><span class="val" id="p-mean">—°</span>
+        <span class="lbl">Yön</span><span class="val" id="p-dir">—</span>
+      </div>
+    </div>
+
+    <div class="phase-card qrs">
+      <div class="phase-title qrs">QRS loop</div>
+      <div class="phase-metrics">
+        <span class="lbl">Maks</span><span class="val" id="qrs-max">— mV</span>
+        <span class="lbl">@</span><span class="val" id="qrs-maxang">—°</span>
+        <span class="lbl">Ortalama</span><span class="val" id="qrs-mean">—°</span>
+        <span class="lbl">Yön</span><span class="val" id="qrs-dir">—</span>
+      </div>
+    </div>
+
+    <div class="phase-card t">
+      <div class="phase-title t">T loop</div>
+      <div class="phase-metrics">
+        <span class="lbl">Maks</span><span class="val" id="t-max">— mV</span>
+        <span class="lbl">@</span><span class="val" id="t-maxang">—°</span>
+        <span class="lbl">Ortalama</span><span class="val" id="t-mean">—°</span>
+        <span class="lbl">Yön</span><span class="val" id="t-dir">—</span>
+      </div>
+    </div>
+
+    <div class="concordance-card">
+      <span class="label">QRS — T uzaysal açısı</span>
+      <span class="value" id="qrst-angle">—°</span>
+      <span class="verdict concordant" id="qrst-verdict">konkordan</span>
+    </div>
+  </div>
+</div>
+
+<div class="playback">
+  <button class="pb primary" id="play">▶  Oynat</button>
+  <button class="pb" id="reset">↺  Sıfırla</button>
+  <input type="range" class="time-slider" id="t-slider" min="0" max="800" value="0" step="1">
+  <span class="time-display">t = <span id="tval">0</span> ms</span>
+  <span class="speed-label">Hız</span>
+  <input type="range" class="speed-slider" id="speedSlider" min="0.1" max="1" step="0.1" value="0.5">
+  <span class="speed-val"><span id="speedVal">0.50</span>×</span>
+  <span class="phase-indicator silent" id="phase-ind">Faz: <strong id="phase-name">Diastol</strong></span>
+</div>
+
+<div class="clinical-note">
+  <div class="title" id="cn-title">Normal sinüs ritmi</div>
+  <div class="body" id="cn-body"></div>
+  <div class="morphology"><span class="lbl">Loop morfolojisi:</span> <span id="cn-morph"></span></div>
+</div>
+
+<footer>
+  Akdeniz Üniversitesi Tıp Fakültesi · EKG Temelleri ve Einthoven Üçgeni · Modül 5 v1
+</footer>
+
+</div>
+
+<script>
+(function() {
+  const ns = 'http://www.w3.org/2000/svg';
+
+  // ============================================================
+  // v4 tam model — 10 bölge
+  // ============================================================
+  const regions = [
+    { id:'RA',  t0:5,   tau:120, dir:75,   w:0.165 },
+    { id:'LA',  t0:35,  tau:110, dir:95,   w:0.137 },
+    { id:'S',   t0:195, tau:25,  dir:-130, w:0.20  },
+    { id:'RV',  t0:200, tau:45,  dir:95,   w:0.45  },
+    { id:'LVA', t0:210, tau:45,  dir:65,   w:0.85  },
+    { id:'LVM', t0:225, tau:45,  dir:20,   w:0.55  },
+    { id:'LVB', t0:245, tau:42,  dir:-30,  w:0.40  },
+    { id:'LVP', t0:265, tau:35,  dir:-80,  w:0.20  },
+    { id:'T1',  t0:380, tau:220, dir:75,   w:0.185 },
+    { id:'T2',  t0:415, tau:200, dir:50,   w:0.165 }
+  ];
+  const cycle = 800;
+
+  // 3 alt-loop için zaman pencereleri (çizim — sıkı pencere)
+  const phases = [
+    { id:'P',   draw:[0,   195], metric:[0,   200], color:'var(--p-color)',   label:'P',   strokeWidth: 2.0 },
+    { id:'QRS', draw:[195, 320], metric:[195, 320], color:'var(--qrs-color)', label:'QRS', strokeWidth: 2.8 },
+    { id:'T',   draw:[360, 640], metric:[380, 620], color:'var(--t-color)',   label:'T',   strokeWidth: 2.2 }
+  ];
+
+  // Patoloji preset'leri (Modül 6 köprüsü)
+  const presets = [
+    {
+      id:'normal', label:'Normal', target:'+41°',
+      mods:{},
+      title:'Normal sinüs ritmi',
+      body:`Sağlıklı yetişkin. QRS loop'u sol ventriküle ağırlık verecek şekilde aşağı-sola yöneliyor, normal aks zonunda. T loop'u QRS ile aynı yönde — <strong>konkordan repolarizasyon</strong>.`,
+      morph:`QRS loop'u CCW (saat yönünün tersi), aşağı-sola eğik. T loop'u QRS ile yaklaşık aynı yönde, küçük dispersion açısı.`
+    },
+    {
+      id:'lad', label:'LAD', target:'−38°',
+      mods:{ RV:{w:0.2}, LVA:{w:0.1}, LVM:{w:0.2}, LVB:{w:3.5}, LVP:{w:3.0} },
+      title:'Sol aks sapması — Sol ön fasiküler blok',
+      body:`Sol ön fasikül iletim bozukluğu. LV apikal/mid-anterior depolarizasyon zayıflamış; bazal/posterior duvar baskın hale geliyor. QRS loop'u yukarı-sola eğiliyor. T loop'u değişmediği için <em>QRS-T açısı genişler</em> — diskordans işareti.`,
+      morph:`QRS loop'u yukarı-sola eğilmiş ama hâlâ CCW. T loop'u Normal'den farksız → QRS ve T birbirinden ayrışıyor.`
+    },
+    {
+      id:'rad', label:'RAD', target:'+101°',
+      mods:{ RV:{w:3.5,dir:120}, LVA:{w:0.3}, LVM:{w:0.3} },
+      title:'Sağ aks sapması — Sağ ventrikül hipertrofisi',
+      body:`Kronik basınç yükü (pulmoner hipertansiyon, KOAH). RV kütlesi artmış; loop daha büyük ve aşağı-sağa eğilmiş. QRS amplitüdü artar (genel olarak en büyük loop). T loop'u görece korunur ama QRS ile açı dar kalır.`,
+      morph:`QRS loop'u <strong>en büyük</strong> (~1.67 mV max), aşağı-sağa eğilmiş, CCW. T loop'u QRS'ye yakın yönde — konkordans korunmuş.`
+    },
+    {
+      id:'mi', label:'MI', target:'−36°',
+      mods:{ LVA:{w:0}, LVM:{w:0.1}, LVB:{w:1.4}, LVP:{w:3.0} },
+      title:'Geçirilmiş ön yüz miyokard enfarktüsü',
+      body:`Aylar önce yaşanan ön yüz transmural enfarkt. LV apeksi (LVA) elektrik üretmez (kas ölü); LV mid-anterior (LVM) kısmi etkilenmiş. Çevre miyokard (bazal, posterior) zamanla telafi edici remodeling ile baskınlaşmış. Toplam vektör <strong>küçülmüş + sola kaymış</strong> — sol aks sapması zonuna düşer ama mekanizma farklı: burada <em>kütle kaybı + kompansatuar remodeling</em>, LAD'de aktivasyon sırası bozulması.`,
+      morph:`QRS loop'u <strong>belirgin küçülmüş</strong> (~%39 boyut) ve yukarı-sola eğilmiş. LVA katkısı sıfırlandığı için R amplitüdü düşer; ön yüz V derivasyonlarındaki R kaybını Modül 7'de görebilirsin. Loop hem yön hem boy değiştirir — iki imza birlikte.`
+    },
+    {
+      id:'extreme', label:'Ekstrem', target:'−118°',
+      mods:{ RV:{w:0.1}, LVA:{w:1,dir:-130}, LVM:{w:0.1}, LVB:{w:0.1}, LVP:{w:1.5} },
+      title:'Ekstrem aks — Ventriküler erken atım (PVC, apikal ektopik odak)',
+      body:`Tek bir ventriküler erken atım (PVC): uyarı His-Purkinje yerine LV apeksindeki ektopik odaktan çıkıyor ve retrograd yayılıyor (apekstan bazise). Loop tersine dönüyor: <strong>CW yönü</strong> — sinüs ritminin CCW yönüne zıt. QRS amplitüdü düşer. T loop'u QRS'ye <em>karşıt yönde</em> — tam diskordans.`,
+      morph:`QRS loop'u <strong>yönü tersine dönmüş</strong> (CW, sinüs ritminin tersi), küçük (~0.82 mV max), yukarı-sola yerleşmiş. T loop'u CCW (normal) → QRS ile T tam ters yönde, ektopik atımın tipik diskordans imzası.`
+    }
+  ];
+
+  // ============================================================
+  // Hesaplama
+  // ============================================================
+  function env(t, t0, tau) {
+    if (t < t0 || t > t0 + tau) return 0;
+    return Math.sin(Math.PI * (t - t0) / tau) ** 2;
+  }
+
+  function dipole(t, mods = {}) {
+    let hx = 0, hy = 0;
+    for (const r of regions) {
+      const m = mods[r.id] || {};
+      const w = (m.w !== undefined ? m.w : 1) * r.w;
+      const dir = (m.dir !== undefined ? m.dir : r.dir);
+      const g = env(t, r.t0, r.tau);
+      const rad = dir * Math.PI / 180;
+      hx += w * Math.cos(rad) * g;
+      hy += w * Math.sin(rad) * g;
+    }
+    return { hx, hy };
+  }
+
+  // Yörünge örnekleme — 1 ms çözünürlüğünde
+  function computeTrajectory(mods) {
+    const N = cycle + 1; // 0..800
+    const traj = new Array(N);
+    for (let t = 0; t < N; t++) traj[t] = dipole(t, mods);
+    return traj;
+  }
+
+  // Bir faz penceresi içinde metrikler
+  function phaseMetrics(traj, t0, t1) {
+    let maxMag = 0, maxAng = 0, maxT = t0;
+    let sumX = 0, sumY = 0, n = 0;
+    // Shoelace alanı için noktaları topla
+    const pts = [];
+    for (let t = t0; t <= t1; t++) {
+      const { hx, hy } = traj[t];
+      const mag = Math.sqrt(hx*hx + hy*hy);
+      if (mag > maxMag) { maxMag = mag; maxAng = Math.atan2(hy, hx) * 180 / Math.PI; maxT = t; }
+      sumX += hx; sumY += hy; n++;
+      pts.push({ x: hx, y: hy });
+    }
+    let area = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const j = (i + 1) % pts.length;
+      area += pts[i].x * pts[j].y - pts[j].x * pts[i].y;
+    }
+    area /= 2;
+    // SVG y-aşağı: pozitif shoelace = CW, negatif = CCW
+    const direction = area > 0.005 ? 'CW' : (area < -0.005 ? 'CCW' : '—');
+    const meanAng = (Math.abs(sumX) + Math.abs(sumY)) > 0.01
+      ? Math.atan2(sumY, sumX) * 180 / Math.PI
+      : 0;
+    return { maxMag, maxAng, maxT, meanAng, area, direction };
+  }
+
+  function fmtAng(a) {
+    return (a >= 0 ? '+' : '') + a.toFixed(0) + '°';
+  }
+
+  // QRS-T uzaysal açısı — iki yön arasındaki en küçük açı
+  function spatialAngle(a1, a2) {
+    let d = Math.abs(a1 - a2);
+    if (d > 180) d = 360 - d;
+    return d;
+  }
+
+  function concordanceVerdict(angle) {
+    if (angle < 45)       return { txt:'konkordan',    cls:'concordant' };
+    if (angle < 100)      return { txt:'sınırda',      cls:'borderline' };
+    return                       { txt:'diskordant',   cls:'discordant' };
+  }
+
+  // ============================================================
+  // VKG SVG kurulumu
+  // ============================================================
+  const vkg = document.getElementById('vkg');
+  const SX = 300, SY = 300, scale = 140;
+
+  // Referans çemberler (0.5, 1.0, 1.5 mV)
+  for (const r of [0.5, 1.0, 1.5]) {
+    const c = document.createElementNS(ns, 'circle');
+    c.setAttribute('cx', SX); c.setAttribute('cy', SY);
+    c.setAttribute('r', (r * scale).toFixed(1));
+    c.setAttribute('fill', 'none');
+    c.setAttribute('stroke', 'var(--lead-axis)');
+    c.setAttribute('stroke-width', '0.5');
+    c.setAttribute('opacity', '0.4');
+    c.setAttribute('stroke-dasharray', '2 3');
+    vkg.appendChild(c);
+
+    // Çember etiketi (sağda)
+    const t = document.createElementNS(ns, 'text');
+    t.setAttribute('x', (SX + r * scale + 4).toFixed(1));
+    t.setAttribute('y', (SY - 4).toFixed(1));
+    t.setAttribute('font-size', '9');
+    t.setAttribute('font-family', 'IBM Plex Mono, monospace');
+    t.setAttribute('fill', 'var(--text-muted)');
+    t.textContent = r + ' mV';
+    vkg.appendChild(t);
+  }
+
+  // Eksenler: Lead I yatay, aVF dikey
+  // Lead I yatay (0° → +x: hastanın solu)
+  const leadI = document.createElementNS(ns, 'line');
+  leadI.setAttribute('x1', '30'); leadI.setAttribute('y1', SY);
+  leadI.setAttribute('x2', '570'); leadI.setAttribute('y2', SY);
+  leadI.setAttribute('stroke', 'var(--lead-axis)');
+  leadI.setAttribute('stroke-width', '0.7');
+  leadI.setAttribute('opacity', '0.7');
+  vkg.appendChild(leadI);
+
+  // aVF dikey (+90° → +y: aşağı)
+  const leadAVF = document.createElementNS(ns, 'line');
+  leadAVF.setAttribute('x1', SX); leadAVF.setAttribute('y1', '30');
+  leadAVF.setAttribute('x2', SX); leadAVF.setAttribute('y2', '570');
+  leadAVF.setAttribute('stroke', 'var(--lead-axis)');
+  leadAVF.setAttribute('stroke-width', '0.7');
+  leadAVF.setAttribute('opacity', '0.7');
+  vkg.appendChild(leadAVF);
+
+  // Eksen uç etiketleri
+  function addLabel(x, y, txt, anchor) {
+    const t = document.createElementNS(ns, 'text');
+    t.setAttribute('x', x); t.setAttribute('y', y);
+    t.setAttribute('text-anchor', anchor);
+    t.setAttribute('font-size', '12.5');
+    t.setAttribute('font-family', 'Spectral, serif');
+    t.setAttribute('font-style', 'italic');
+    t.setAttribute('font-weight', '500');
+    t.setAttribute('fill', 'var(--text-primary)');
+    t.textContent = txt;
+    vkg.appendChild(t);
+  }
+  function addSmall(x, y, txt, anchor) {
+    const t = document.createElementNS(ns, 'text');
+    t.setAttribute('x', x); t.setAttribute('y', y);
+    t.setAttribute('text-anchor', anchor);
+    t.setAttribute('font-size', '10');
+    t.setAttribute('font-family', 'IBM Plex Mono, monospace');
+    t.setAttribute('fill', 'var(--text-muted)');
+    t.textContent = txt;
+    vkg.appendChild(t);
+  }
+  addLabel(580, SY + 4, 'I+', 'start');
+  addSmall(580, SY + 18, '(sol)', 'start');
+  addLabel(20, SY + 4, '−I', 'end');
+  addLabel(SX, 22, '−aVF', 'middle');
+  addSmall(SX, 36, '(yukarı)', 'middle');
+  addLabel(SX, 587, 'aVF+', 'middle');
+  addSmall(SX, 599, '(aşağı)', 'middle');
+
+  // Faz path'leri (her alt-loop için ayrı path)
+  for (const ph of phases) {
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', ph.color);
+    path.setAttribute('stroke-width', ph.strokeWidth);
+    path.setAttribute('stroke-linejoin', 'round');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('opacity', '0.9');
+    path.id = 'path-' + ph.id;
+    vkg.appendChild(path);
+  }
+
+  // Her faz için 2 yön oku — yörüngenin %30 ve %70 noktalarında
+  // (akış yönünü iki kez vurgular: başlangıçta ve sonuna yakın)
+  for (const ph of phases) {
+    for (const suf of ['-1', '-2']) {
+      const arr = document.createElementNS(ns, 'path');
+      arr.setAttribute('fill', 'none');
+      arr.setAttribute('stroke', ph.color);
+      arr.setAttribute('stroke-width', ph.strokeWidth);
+      arr.setAttribute('marker-end', 'url(#' + ph.id.toLowerCase() + '-tip)');
+      arr.setAttribute('opacity', '0.95');
+      arr.id = 'arrow-' + ph.id + suf;
+      vkg.appendChild(arr);
+    }
+  }
+
+  // Origin işareti
+  const origin = document.createElementNS(ns, 'circle');
+  origin.setAttribute('cx', SX); origin.setAttribute('cy', SY);
+  origin.setAttribute('r', '2.5');
+  origin.setAttribute('fill', 'var(--text-muted)');
+  vkg.appendChild(origin);
+
+  // Cursor (anlık H(t))
+  const cursor = document.createElementNS(ns, 'circle');
+  cursor.setAttribute('cx', SX); cursor.setAttribute('cy', SY);
+  cursor.setAttribute('r', '7');
+  cursor.setAttribute('fill', 'var(--total)');
+  cursor.setAttribute('stroke', 'var(--surface)');
+  cursor.setAttribute('stroke-width', '2');
+  vkg.appendChild(cursor);
+
+  // Anlık vektör (origin'den cursor'a)
+  const liveVec = document.createElementNS(ns, 'line');
+  liveVec.setAttribute('x1', SX); liveVec.setAttribute('y1', SY);
+  liveVec.setAttribute('x2', SX); liveVec.setAttribute('y2', SY);
+  liveVec.setAttribute('stroke', 'var(--total)');
+  liveVec.setAttribute('stroke-width', '2');
+  liveVec.setAttribute('opacity', '0.4');
+  vkg.insertBefore(liveVec, cursor);
+
+  // ============================================================
+  // Durum + güncelleme
+  // ============================================================
+  let currentTraj = null;
+  let currentPreset = presets[0];
+  let currentT = 0;
+  let playing = false;
+  let lastTs = 0;
+
+  function renderLoop() {
+    currentTraj = computeTrajectory(currentPreset.mods);
+    // Her faz için path'i çiz
+    for (const ph of phases) {
+      let d = '';
+      let first = true;
+      for (let t = ph.draw[0]; t <= ph.draw[1]; t++) {
+        const { hx, hy } = currentTraj[t];
+        const px = SX + hx * scale;
+        const py = SY + hy * scale;
+        d += (first ? 'M' : 'L') + px.toFixed(1) + ' ' + py.toFixed(1) + ' ';
+        first = false;
+      }
+      document.getElementById('path-' + ph.id).setAttribute('d', d);
+    }
+
+    // Yön okları — her faz için 2 ok (yörüngenin %30 ve %70 noktalarında, kısa segment)
+    for (const ph of phases) {
+      const t1 = ph.draw[0], t2 = ph.draw[1];
+      [[0.30, '-1'], [0.70, '-2']].forEach(([frac, suf]) => {
+        const arr = document.getElementById('arrow-' + ph.id + suf);
+        const tMid = Math.round(t1 + frac * (t2 - t1));
+        const tNext = Math.min(t2, tMid + 8);
+        const p1 = currentTraj[tMid], p2 = currentTraj[tNext];
+        const d = 'M' + (SX + p1.hx * scale).toFixed(1) + ' ' + (SY + p1.hy * scale).toFixed(1)
+                + ' L' + (SX + p2.hx * scale).toFixed(1) + ' ' + (SY + p2.hy * scale).toFixed(1);
+        arr.setAttribute('d', d);
+      });
+    }
+  }
+
+  function updateMetrics() {
+    const m = {};
+    for (const ph of phases) {
+      m[ph.id] = phaseMetrics(currentTraj, ph.metric[0], ph.metric[1]);
+    }
+    // P
+    document.getElementById('p-max').textContent = m.P.maxMag.toFixed(2) + ' mV';
+    document.getElementById('p-maxang').textContent = fmtAng(m.P.maxAng);
+    document.getElementById('p-mean').textContent = fmtAng(m.P.meanAng);
+    document.getElementById('p-dir').textContent = m.P.direction;
+    // QRS
+    document.getElementById('qrs-max').textContent = m.QRS.maxMag.toFixed(2) + ' mV';
+    document.getElementById('qrs-maxang').textContent = fmtAng(m.QRS.maxAng);
+    document.getElementById('qrs-mean').textContent = fmtAng(m.QRS.meanAng);
+    document.getElementById('qrs-dir').textContent = m.QRS.direction;
+    // T
+    document.getElementById('t-max').textContent = m.T.maxMag.toFixed(2) + ' mV';
+    document.getElementById('t-maxang').textContent = fmtAng(m.T.maxAng);
+    document.getElementById('t-mean').textContent = fmtAng(m.T.meanAng);
+    document.getElementById('t-dir').textContent = m.T.direction;
+    // QRS-T açısı
+    const qst = spatialAngle(m.QRS.meanAng, m.T.meanAng);
+    document.getElementById('qrst-angle').textContent = qst.toFixed(0) + '°';
+    const v = concordanceVerdict(qst);
+    const verdEl = document.getElementById('qrst-verdict');
+    verdEl.textContent = v.txt;
+    verdEl.className = 'verdict ' + v.cls;
+  }
+
+  function phaseAtT(t) {
+    if (t >= 5 && t <= 145) return { id:'p',   txt:'P dalgası (atriyal depolarizasyon)' };
+    if (t > 145 && t < 195)  return { id:'silent', txt:'PR segmenti (AV nod gecikmesi)' };
+    if (t >= 195 && t <= 305) return { id:'qrs', txt:'QRS (ventriküler depolarizasyon)' };
+    if (t > 305 && t < 380)  return { id:'silent', txt:'ST segmenti' };
+    if (t >= 380 && t <= 615) return { id:'t',  txt:'T dalgası (ventriküler repolarizasyon)' };
+    return { id:'silent', txt:'Diastol (TP segmenti)' };
+  }
+
+  function updateCursor() {
+    const { hx, hy } = currentTraj[Math.round(currentT)];
+    const px = SX + hx * scale, py = SY + hy * scale;
+    cursor.setAttribute('cx', px.toFixed(1));
+    cursor.setAttribute('cy', py.toFixed(1));
+    liveVec.setAttribute('x2', px.toFixed(1));
+    liveVec.setAttribute('y2', py.toFixed(1));
+    const mag = Math.sqrt(hx*hx + hy*hy);
+    cursor.setAttribute('r', (5 + mag * 2).toFixed(1));
+    liveVec.setAttribute('opacity', Math.min(0.6, 0.15 + mag * 0.4).toFixed(2));
+
+    document.getElementById('tval').textContent = Math.round(currentT);
+    const ph = phaseAtT(currentT);
+    document.getElementById('phase-name').textContent = ph.txt;
+    document.getElementById('phase-ind').className = 'phase-indicator ' + ph.id;
+  }
+
+  function updateClinicalNote() {
+    document.getElementById('cn-title').textContent = currentPreset.title;
+    document.getElementById('cn-body').innerHTML = currentPreset.body;
+    document.getElementById('cn-morph').innerHTML = currentPreset.morph;
+  }
+
+  function selectPreset(p) {
+    currentPreset = p;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('btn-' + p.id).classList.add('active');
+    renderLoop();
+    updateMetrics();
+    updateClinicalNote();
+    updateCursor();
+  }
+
+  // ============================================================
+  // Preset düğmeleri
+  // ============================================================
+  const presetRow = document.getElementById('preset-row');
+  presets.forEach((p, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'preset-btn' + (idx === 0 ? ' active' : '');
+    btn.id = 'btn-' + p.id;
+    btn.innerHTML = `${p.label}<span class="ax">${p.target}</span>`;
+    btn.addEventListener('click', () => selectPreset(p));
+    presetRow.appendChild(btn);
+  });
+
+  // ============================================================
+  // Replay kontrolleri
+  // ============================================================
+  const playBtn = document.getElementById('play');
+  const slider = document.getElementById('t-slider');
+
+  playBtn.addEventListener('click', () => {
+    playing = !playing;
+    playBtn.textContent = playing ? '⏸  Durdur' : '▶  Oynat';
+    lastTs = 0;
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    currentT = 0; lastTs = 0; slider.value = 0; updateCursor();
+  });
+  slider.addEventListener('input', e => {
+    currentT = +e.target.value; lastTs = 0; updateCursor();
+  });
+
+  let speed = 0.5;
+  const speedSlider = document.getElementById('speedSlider');
+  speedSlider.addEventListener('input', e => {
+    speed = Number(e.target.value);
+    document.getElementById('speedVal').textContent = speed.toFixed(2);
+  });
+
+  function tick(ts) {
+    if (playing) {
+      if (lastTs) {
+        currentT += (ts - lastTs) * speed;
+        if (currentT > cycle) currentT -= cycle;
+        slider.value = currentT;
+        updateCursor();
+      }
+      lastTs = ts;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // ============================================================
+  // İlk açılış
+  // ============================================================
+  // Pratik portalından gelindiyse hastanın klinik durumuyla aç (?durum=mi gibi)
+  const urlDurum = new URLSearchParams(location.search).get('durum');
+  selectPreset(presets.find(p => p.id === urlDurum) || presets[0]);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="fonts/fonts.css">
+<title>Modül 4 — Kardiyak döngü — v1</title>
+<style>
+:root {
+  --bg: #FAF8F3;
+  --surface: #FFFFFF;
+  --border: #E8E3D7;
+  --border-strong: #C8C0A8;
+  --text-primary: #2C2C2A;
+  --text-secondary: #6B6B65;
+  --text-muted: #9A9A92;
+  --accent: #6B2C1A;
+  --accent-light: #C97052;
+  --accent-bg: #FAECE7;
+  --total: #2E2C6B;
+  --total-light: #7F77DD;
+  --trace: #993C1D;
+  --grid: #F0EBE0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 24px;
+  min-height: 100vh;
+}
+.app { max-width: 1080px; margin: 0 auto; }
+header {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+header h1 {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+header .sub {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+.intro {
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 780px;
+}
+.intro em { font-family: 'Spectral', serif; font-style: italic; color: var(--text-primary); }
+.intro code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.pane {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px;
+}
+.pane h2 {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--text-primary);
+}
+.pane .meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 2px 0 12px;
+  font-style: italic;
+  font-family: 'Spectral', serif;
+}
+.pane svg { display: block; width: 100%; height: auto; }
+.readout {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 10px;
+  text-align: center;
+  letter-spacing: 0.01em;
+  font-feature-settings: "tnum";
+}
+.readout strong { color: var(--text-primary); font-weight: 500; }
+.controls {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+button {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 7px 16px;
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s;
+  min-width: 44px;
+}
+button:hover {
+  background: var(--accent-bg);
+  border-color: var(--accent-light);
+}
+button.primary {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+  min-width: 96px;
+}
+button.primary:hover { background: var(--accent-light); border-color: var(--accent-light); }
+input[type=range] {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+}
+input[type=range]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+.controls .speed-label {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  color: var(--text-muted);
+  font-size: 12px;
+  margin-left: 4px;
+}
+input[type=range].speed-slider {
+  flex: 0 0 72px;
+}
+.controls .speed-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 500;
+  min-width: 38px;
+}
+.time-display {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--text-secondary);
+  min-width: 108px;
+  text-align: right;
+  font-feature-settings: "tnum";
+}
+.phase-row {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.phase-row .label {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  color: var(--text-muted);
+  font-size: 12px;
+  margin-right: 4px;
+}
+.phase-btn {
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: auto;
+  color: var(--text-secondary);
+}
+.phase-btn .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.phase-btn .ms {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.phase-btn:hover { background: var(--accent-bg); border-color: var(--accent-light); color: var(--text-primary); }
+.phase-btn.is-p .dot { background: #D4826A; }
+.phase-btn.is-qrs .dot { background: #993C1D; }
+.phase-btn.is-t .dot { background: #534AB7; }
+.phase-btn.is-p:hover { background: #FBEBE3; border-color: #D4826A; }
+.phase-btn.is-qrs:hover { background: var(--accent-bg); border-color: var(--accent); }
+.phase-btn.is-t:hover { background: #ECEAF5; border-color: #534AB7; }
+.phase-btn.active { color: var(--text-primary); background: var(--accent-bg); border-color: var(--accent); }
+
+.stage {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 2px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  flex-wrap: wrap;
+  transition: border-left-color 0.2s;
+}
+.stage.is-p { border-left-color: #D4826A; }
+.stage.is-qrs { border-left-color: #993C1D; }
+.stage.is-t { border-left-color: #534AB7; }
+.stage.is-rest { border-left-color: var(--border-strong); }
+.stage .phase-tag {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.stage .phase-name {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 18px;
+  color: var(--accent);
+  font-style: italic;
+  transition: color 0.2s;
+}
+.stage.is-p .phase-name { color: #B45A3D; }
+.stage.is-qrs .phase-name { color: var(--accent); }
+.stage.is-t .phase-name { color: #534AB7; }
+.stage.is-rest .phase-name { color: var(--text-secondary); }
+.stage .phase-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.stage .phase-time {
+  margin-left: auto;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+.ecg-pane {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px;
+}
+.ecg-pane h2 {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 15px;
+}
+.ecg-pane .meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 2px 0 12px;
+  font-style: italic;
+  font-family: 'Spectral', serif;
+}
+.ecg-grid {
+  background-image:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+.params {
+  margin-top: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.params summary {
+  padding: 14px 18px;
+  cursor: pointer;
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--text-secondary);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+  transition: background 0.15s;
+}
+.params summary::-webkit-details-marker { display: none; }
+.params summary:hover { background: var(--accent-bg); }
+.params summary::after {
+  content: "▸";
+  font-size: 11px;
+  color: var(--text-muted);
+  transition: transform 0.2s;
+  font-style: normal;
+}
+.params[open] summary { border-bottom: 1px solid var(--border); }
+.params[open] summary::after { transform: rotate(90deg); }
+.params .hint {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 400;
+  margin-left: 12px;
+}
+.params .table-wrap { padding: 4px 18px 18px; }
+.params table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.params th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border-strong);
+  font-family: 'Spectral', serif;
+  font-style: italic;
+}
+.params td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--grid);
+  font-feature-settings: "tnum";
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.params td:first-child {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 500;
+  color: var(--text-primary);
+  font-size: 13px;
+}
+.params tr:last-child td { border-bottom: none; }
+.group-separator td {
+  border-bottom: 1px solid var(--border-strong) !important;
+  padding-top: 12px !important;
+}
+footer {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  font-family: 'Spectral', serif;
+  font-style: italic;
+}
+
+/* ===== Telefon / dar ekran (≤760 px) ===== */
+@media (max-width: 760px) {
+  body { padding-left: 10px !important; padding-right: 10px !important; }
+  .controls, .playback { flex-wrap: wrap; gap: 8px 10px; }
+  .controls input[type=range]:not(.speed-slider), .playback .time-slider { flex: 1 1 100%; order: 5; }
+  .phase-indicator { flex-basis: 100%; }
+  table { display: block; overflow-x: auto; max-width: 100%; }
+  svg { max-width: 100%; height: auto; }
+  .panels { grid-template-columns: 1fr; }
+  .phase-row { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <h1>Modül 4 <span class="sub">— Kardiyak döngü</span></h1>
+  <p class="intro">
+    Kalp tek bir vektör değil — her an değişen bir vektör. <em>P dalgası</em>,
+    <em>QRS kompleksi</em> ve <em>T dalgası</em>, on anatomik bölgenin sırayla aktive
+    olmasından doğar; her bölgenin lokal dipolü zarflı bir yoğunlukla katkı verir.
+    Toplam dipol <code>H(t)</code> bu katkıların vektörel toplamıdır.
+    Oynat tuşuna bas ya da fazlara atla — kalbin elektriksel hikâyesini saniyenin
+    onda birinde izle.
+  </p>
+</header>
+
+<div class="panels">
+  <div class="pane">
+    <h2>Lokal kaynaklar</h2>
+    <div class="meta">Bölge dipol katkıları — <span style="color:#993C1D">turuncu</span>: depolarizasyon, <span style="color:#534AB7">mor</span>: repolarizasyon</div>
+    <svg id="heart" viewBox="0 0 340 320" role="img" aria-label="Kalp bölgeleri" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="h-tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <ellipse cx="170" cy="170" rx="120" ry="135" fill="none" stroke="var(--border-strong)" stroke-width="0.5" stroke-dasharray="3 3"/>
+    </svg>
+  </div>
+  <div class="pane">
+    <h2>Toplam dipol H(t)</h2>
+    <div class="meta">Frontal düzlem · vektörkardiyogram izi</div>
+    <svg id="frontal" viewBox="0 0 340 320" role="img" aria-label="Frontal düzlem" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="big-tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+    </svg>
+    <div class="readout">
+      |H| = <strong id="hmag">0.00</strong> ·
+      α = <strong id="hang">—</strong>° ·
+      H<sub>x</sub> = <strong id="hx">0.00</strong> ·
+      H<sub>y</sub> = <strong id="hy">0.00</strong>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button id="play" class="primary">▶  Oynat</button>
+  <button id="reset">↺  Sıfırla</button>
+  <input type="range" id="slider" min="0" max="800" value="0" step="1"/>
+  <span class="time-display">t = <span id="tval">0</span> ms</span>
+  <span class="speed-label">Hız</span>
+  <input type="range" class="speed-slider" id="speedSlider" min="0.1" max="1" step="0.1" value="0.5"/>
+  <span class="speed-val"><span id="speedVal">0.50</span>×</span>
+</div>
+
+<div class="phase-row">
+  <span class="label">Faza atla</span>
+  <button class="phase-btn is-p" data-t="5"   data-key="p-start"><span class="dot"></span>P başı<span class="ms">5</span></button>
+  <button class="phase-btn is-p" data-t="55"  data-key="p-peak" ><span class="dot"></span>P zirve<span class="ms">55</span></button>
+  <button class="phase-btn is-qrs" data-t="207" data-key="q"     ><span class="dot"></span>Q<span class="ms">207</span></button>
+  <button class="phase-btn is-qrs" data-t="240" data-key="r-peak"><span class="dot"></span>R zirve<span class="ms">240</span></button>
+  <button class="phase-btn is-qrs" data-t="282" data-key="s"     ><span class="dot"></span>S<span class="ms">282</span></button>
+  <button class="phase-btn is-t" data-t="380" data-key="t-start"><span class="dot"></span>T başı<span class="ms">380</span></button>
+  <button class="phase-btn is-t" data-t="497" data-key="t-peak" ><span class="dot"></span>T zirve<span class="ms">497</span></button>
+</div>
+
+<div class="stage" id="stagePanel">
+  <span class="phase-tag">Faz</span>
+  <span class="phase-name" id="phaseName">Diastol</span>
+  <span class="phase-desc" id="phaseDesc">Kalp dinleniyor — vektör sıfıra yakın</span>
+  <span class="phase-time">t = <span id="stageTime">0</span> ms</span>
+</div>
+
+<div class="ecg-pane">
+  <h2>Derivasyonlar</h2>
+  <div class="meta">V<sub>derivasyon</sub>(t) = H(t) · l̂<sub>derivasyon</sub> · Einthoven yasası: V<sub>I</sub> + V<sub>III</sub> = V<sub>II</sub></div>
+  <div class="ecg-grid">
+    <svg id="ecg" viewBox="0 0 680 240" role="img" aria-label="EKG izleri" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+</div>
+
+<details class="params">
+  <summary>
+    <span>Bölge parametreleri <span class="hint">— meraklı olanlar için referans tablo</span></span>
+  </summary>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Bölge</th>
+        <th>t₀ (ms)</th>
+        <th>τ (ms)</th>
+        <th>Yön (°, hekzaksiyel)</th>
+        <th>Ağırlık (w)</th>
+        <th>Üretilen dalga</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Sağ atriyum (RA)</td><td>5</td><td>120</td><td>+75</td><td>0.165</td><td>P başlangıcı</td></tr>
+      <tr class="group-separator"><td>Sol atriyum (LA)</td><td>35</td><td>110</td><td>+95</td><td>0.137</td><td>P sonu</td></tr>
+      <tr><td>Septum (S)</td><td>195</td><td>25</td><td>−130</td><td>0.20</td><td>Q dalgası</td></tr>
+      <tr><td>Sağ ventrikül (RV)</td><td>200</td><td>45</td><td>+95</td><td>0.45</td><td>R yükselişi</td></tr>
+      <tr><td>LV apeks (LVA)</td><td>210</td><td>45</td><td>+65</td><td>0.85</td><td>R zirvesi</td></tr>
+      <tr><td>LV mid (LVM)</td><td>225</td><td>45</td><td>+20</td><td>0.55</td><td>R geçişi</td></tr>
+      <tr><td>LV bazal (LVB)</td><td>245</td><td>42</td><td>−30</td><td>0.40</td><td>S inişi</td></tr>
+      <tr class="group-separator"><td>LV posterior (LVP)</td><td>265</td><td>35</td><td>−80</td><td>0.20</td><td>S tepesi / J</td></tr>
+      <tr><td>T erken (T1)</td><td>380</td><td>220</td><td>+75</td><td>0.185</td><td>T yükselişi</td></tr>
+      <tr><td>T geç (T2)</td><td>415</td><td>200</td><td>+50</td><td>0.165</td><td>T inişi</td></tr>
+    </tbody>
+  </table>
+  </div>
+</details>
+
+<footer>
+  Akdeniz Üniversitesi Tıp Fakültesi · Vektörel EKG Pratiği · Modül 4 — Kardiyak döngü · v1
+</footer>
+
+</div>
+
+<script>
+(function() {
+  // ============================================================
+  // Bölgesel kaynak modeli — v4 (görsel süre kalibrasyonu)
+  // H(t) = Σᵢ wᵢ · d̂ᵢ · gᵢ(t)
+  // v3'ten farklar (sadece P ve T bölgeleri):
+  //  • Atriyumlar: τ ~%55 ↑ (RA 80→120, LA 70→110), w ~%8 ↓
+  //  • T bölgeleri: τ ~%55 ↑ (T1 140→220, T2 130→200), w ~%8 ↓
+  //  • Amaç: sin² kuyruğunun %5 eşik altına düşmesinden kaynaklanan
+  //    görsel-süre kısalığını düzelt; amplitüd oranlarını koru.
+  //  • QRS bölgeleri, septum yönü/ağırlığı korundu (v3'teki kalibrasyon).
+  // ============================================================
+  const regions = [
+    // Atriyumlar (v4: τ büyütülmüş, w hafif azaltılmış)
+    { id:'RA',  t0:5,   tau:120, dir:75,   w:0.165, x:152, y:60,  type:'depol' },
+    { id:'LA',  t0:35,  tau:110, dir:95,   w:0.137, x:198, y:60,  type:'depol' },
+    // Ventriküler depolarizasyon (v3'ten dokunulmadı)
+    { id:'S',   t0:195, tau:25,  dir:-130, w:0.20,  x:175, y:130, type:'depol' },
+    { id:'RV',  t0:200, tau:45,  dir:95,   w:0.45,  x:115, y:165, type:'depol' },
+    { id:'LVA', t0:210, tau:45,  dir:65,   w:0.85,  x:230, y:230, type:'depol' },
+    { id:'LVM', t0:225, tau:45,  dir:20,   w:0.55,  x:255, y:170, type:'depol' },
+    { id:'LVB', t0:245, tau:42,  dir:-30,  w:0.40,  x:230, y:110, type:'depol' },
+    { id:'LVP', t0:265, tau:35,  dir:-80,  w:0.20,  x:175, y:265, type:'depol' },
+    // Repolarizasyon (v4: τ büyütülmüş, w hafif azaltılmış)
+    { id:'T1',  t0:380, tau:220, dir:75,   w:0.185, x:200, y:135, type:'repol' },
+    { id:'T2',  t0:415, tau:200, dir:50,   w:0.165, x:200, y:210, type:'repol' }
+  ];
+  const cycle = 800;
+  const drawable = regions;
+
+  function env(t, t0, tau) {
+    if (t < t0 || t > t0 + tau) return 0;
+    return Math.sin(Math.PI * (t - t0) / tau) ** 2;
+  }
+
+  function dipole(t) {
+    let hx = 0, hy = 0;
+    const contribs = [];
+    for (const r of regions) {
+      const g = env(t, r.t0, r.tau);
+      const rad = r.dir * Math.PI / 180;
+      hx += r.w * Math.cos(rad) * g;
+      hy += r.w * Math.sin(rad) * g;
+      contribs.push({ r, g });
+    }
+    return { hx, hy, contribs };
+  }
+
+  function project(hx, hy, deg) {
+    const rad = deg * Math.PI / 180;
+    return hx * Math.cos(rad) + hy * Math.sin(rad);
+  }
+
+  function phaseInfo(t) {
+    if (t < 5)   return { type:'rest', name:'Diastol',     desc:'Kalp dinleniyor — vektör sıfıra yakın' };
+    if (t < 105) return { type:'p',    name:'P dalgası',    desc:'Atriyumlar depolarize oluyor (sağ → sol)' };
+    if (t < 195) return { type:'rest', name:'PR segmenti',  desc:'AV nod\'da gecikme — vektör sıfıra yakın' };
+    if (t < 220) return { type:'qrs',  name:'Q dalgası',    desc:'Septum soldan sağa depolarize oluyor' };
+    if (t < 260) return { type:'qrs',  name:'R dalgası',    desc:'LV apeks + mid: maksimum kütle' };
+    if (t < 305) return { type:'qrs',  name:'S dalgası',    desc:'Bazal ve posterior duvar — son depolarizasyon' };
+    if (t < 380) return { type:'rest', name:'ST segmenti',  desc:'Tüm ventrikül depolarize — vektör sıfıra yakın' };
+    if (t < 615) return { type:'t',    name:'T dalgası',    desc:'Ventriküler repolarizasyon — epikardiyumdan endokardiyuma' };
+    return { type:'rest', name:'Diastol', desc:'Kalp dinleniyor — vektör sıfıra yakın' };
+  }
+
+  // ============================================================
+  // Kalp paneli kurulumu
+  // ============================================================
+  const heart = document.getElementById('heart');
+  const ns = 'http://www.w3.org/2000/svg';
+
+  for (const r of drawable) {
+    const isRepol = r.type === 'repol';
+    const fillCol = isRepol ? '#D8DAEC' : '#F5C4B3';
+    const strokeCol = isRepol ? '#534AB7' : '#993C1D';
+    const labelCol = isRepol ? '#2E2C6B' : '#6B2C1A';
+
+    const c = document.createElementNS(ns, 'circle');
+    c.setAttribute('cx', r.x); c.setAttribute('cy', r.y); c.setAttribute('r', 14);
+    c.setAttribute('fill', fillCol); c.setAttribute('stroke', strokeCol);
+    c.setAttribute('stroke-width', '0.7'); c.setAttribute('opacity', '0.3');
+    c.id = 'rc-' + r.id; heart.appendChild(c);
+
+    const lbl = document.createElementNS(ns, 'text');
+    lbl.setAttribute('x', r.x); lbl.setAttribute('y', r.y + 4);
+    lbl.setAttribute('text-anchor', 'middle');
+    lbl.setAttribute('font-size', r.id.length > 2 ? '9' : '10');
+    lbl.setAttribute('font-weight', '500');
+    lbl.setAttribute('font-family', 'IBM Plex Sans, sans-serif');
+    lbl.setAttribute('fill', labelCol);
+    lbl.textContent = r.id; heart.appendChild(lbl);
+
+    const arr = document.createElementNS(ns, 'line');
+    arr.setAttribute('x1', r.x); arr.setAttribute('y1', r.y);
+    arr.setAttribute('x2', r.x); arr.setAttribute('y2', r.y);
+    arr.setAttribute('stroke', labelCol); arr.setAttribute('stroke-width', '2.2');
+    arr.setAttribute('stroke-linecap', 'round');
+    arr.setAttribute('marker-end', 'url(#h-tip)');
+    arr.id = 'ra-' + r.id; heart.appendChild(arr);
+  }
+
+  // ============================================================
+  // Frontal panel kurulumu
+  // ============================================================
+  const frontal = document.getElementById('frontal');
+  const FX = 170, FY = 160;
+  let fhtml = '<circle cx="' + FX + '" cy="' + FY + '" r="120" fill="none" stroke="#C8C0A8" stroke-width="0.5" stroke-dasharray="3 3"/>';
+  const leads = [{n:'I',d:0},{n:'II',d:60},{n:'III',d:120}];
+  for (const l of leads) {
+    const rad = l.d * Math.PI / 180;
+    const dx = Math.cos(rad), dy = Math.sin(rad);
+    fhtml += '<line x1="' + FX + '" y1="' + FY + '" x2="' + (FX+120*dx).toFixed(1) + '" y2="' + (FY+120*dy).toFixed(1) + '" stroke="#C8C0A8" stroke-width="0.5"/>';
+    fhtml += '<text x="' + (FX+134*dx).toFixed(1) + '" y="' + (FY+134*dy+4).toFixed(1) + '" text-anchor="middle" font-size="13" font-family="Spectral, serif" font-style="italic" fill="#6B6B65">' + l.n + '</text>';
+  }
+  fhtml += '<path id="vcg" fill="none" stroke="#7F77DD" stroke-width="1.8" opacity="0.7" stroke-linejoin="round"/>';
+  fhtml += '<circle cx="' + FX + '" cy="' + FY + '" r="3" fill="#2E2C6B"/>';
+  fhtml += '<line id="harr" x1="' + FX + '" y1="' + FY + '" x2="' + FX + '" y2="' + FY + '" stroke="#2E2C6B" stroke-width="3" stroke-linecap="round" marker-end="url(#big-tip)"/>';
+  frontal.innerHTML += fhtml;
+
+  // ============================================================
+  // EKG paneli kurulumu
+  // ============================================================
+  const ecg = document.getElementById('ecg');
+  const PADL = 50, PADR = 14;
+  const W = 680, TW = W - PADL - PADR;
+  const tDegs = [0, 60, 120];
+  const tNames = ['I', 'II', 'III'];
+  const tBase = [50, 120, 195];
+
+  const N = 401;
+  const dt = cycle / (N - 1);
+  const traces = [[], [], []];
+  for (let i = 0; i < N; i++) {
+    const t = i * dt;
+    const { hx, hy } = dipole(t);
+    for (let k = 0; k < 3; k++) traces[k].push(project(hx, hy, tDegs[k]));
+  }
+  let maxAmp = 0;
+  for (const tr of traces) for (const v of tr) maxAmp = Math.max(maxAmp, Math.abs(v));
+  const yScale = 28 / maxAmp;
+
+  let eh = '';
+  for (let i = 0; i < 3; i++) {
+    const yb = tBase[i];
+    eh += '<line x1="' + PADL + '" y1="' + yb + '" x2="' + (W-PADR) + '" y2="' + yb + '" stroke="#C8C0A8" stroke-width="0.5"/>';
+    eh += '<text x="38" y="' + (yb+5) + '" text-anchor="end" font-size="15" font-weight="500" font-family="Spectral, serif" font-style="italic" fill="#2C2C2A">' + tNames[i] + '</text>';
+    let d = '';
+    for (let j = 0; j < N; j++) {
+      const x = PADL + (j / (N-1)) * TW;
+      const y = yb - traces[i][j] * yScale;
+      d += (j ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+    }
+    eh += '<path d="' + d + '" fill="none" stroke="#993C1D" stroke-width="1.6" stroke-linejoin="round"/>';
+  }
+  eh += '<line id="cursor" x1="' + PADL + '" y1="20" x2="' + PADL + '" y2="225" stroke="#2E2C6B" stroke-width="1.2" opacity="0.6"/>';
+  ecg.innerHTML = eh;
+
+  // ============================================================
+  // DOM referansları ve güncelleme
+  // ============================================================
+  const tvalEl = document.getElementById('tval');
+  const stagePanel = document.getElementById('stagePanel');
+  const phaseNameEl = document.getElementById('phaseName');
+  const phaseDescEl = document.getElementById('phaseDesc');
+  const stageTimeEl = document.getElementById('stageTime');
+  const hmagEl = document.getElementById('hmag');
+  const hangEl = document.getElementById('hang');
+  const hxEl = document.getElementById('hx');
+  const hyEl = document.getElementById('hy');
+  const slider = document.getElementById('slider');
+  const cursor = document.getElementById('cursor');
+  const hArr = document.getElementById('harr');
+  const vcg = document.getElementById('vcg');
+
+  function update(t) {
+    const { hx, hy, contribs } = dipole(t);
+
+    for (const c of contribs) {
+      const circle = document.getElementById('rc-' + c.r.id);
+      const arr = document.getElementById('ra-' + c.r.id);
+      circle.setAttribute('opacity', (0.25 + 0.75 * c.g).toFixed(2));
+      const len = c.r.w * c.g * 48;
+      const rad = c.r.dir * Math.PI / 180;
+      arr.setAttribute('x2', (c.r.x + len * Math.cos(rad)).toFixed(1));
+      arr.setAttribute('y2', (c.r.y + len * Math.sin(rad)).toFixed(1));
+      arr.setAttribute('opacity', Math.max(0.12, c.g).toFixed(2));
+    }
+
+    const sc = 90;
+    hArr.setAttribute('x2', (FX + hx * sc).toFixed(1));
+    hArr.setAttribute('y2', (FY + hy * sc).toFixed(1));
+
+    const mag = Math.sqrt(hx*hx + hy*hy);
+    hmagEl.textContent = mag.toFixed(2);
+    hangEl.textContent = mag > 0.02 ? Math.round(Math.atan2(hy, hx) * 180 / Math.PI) : '—';
+    hxEl.textContent = hx.toFixed(2);
+    hyEl.textContent = hy.toFixed(2);
+    tvalEl.textContent = Math.round(t);
+    const info = phaseInfo(t);
+    phaseNameEl.textContent = info.name;
+    phaseDescEl.textContent = info.desc;
+    stageTimeEl.textContent = Math.round(t);
+    stagePanel.classList.remove('is-p','is-qrs','is-t','is-rest');
+    stagePanel.classList.add('is-' + info.type);
+
+    const cx = PADL + (t / cycle) * TW;
+    cursor.setAttribute('x1', cx.toFixed(1));
+    cursor.setAttribute('x2', cx.toFixed(1));
+
+    // VCG iz: 0'dan t'ye kadar
+    let d = '';
+    let first = true;
+    for (let i = 0; i < N; i++) {
+      const tt = i * dt;
+      if (tt > t) break;
+      const { hx: x, hy: y } = dipole(tt);
+      d += (first ? 'M' : 'L') + (FX + x * sc).toFixed(1) + ' ' + (FY + y * sc).toFixed(1) + ' ';
+      first = false;
+    }
+    vcg.setAttribute('d', d);
+  }
+
+  // ============================================================
+  // Kontroller ve animasyon
+  // ============================================================
+  let t = 0, playing = false, lastTs = 0;
+  const playBtn = document.getElementById('play');
+
+  playBtn.addEventListener('click', () => {
+    playing = !playing;
+    playBtn.textContent = playing ? '⏸  Durdur' : '▶  Oynat';
+    lastTs = 0;
+    document.querySelectorAll('.phase-btn.active').forEach(b => b.classList.remove('active'));
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    t = 0; lastTs = 0; slider.value = 0; update(t);
+    document.querySelectorAll('.phase-btn.active').forEach(b => b.classList.remove('active'));
+  });
+  slider.addEventListener('input', e => {
+    t = Number(e.target.value); lastTs = 0; update(t);
+    document.querySelectorAll('.phase-btn.active').forEach(b => b.classList.remove('active'));
+  });
+
+  let speed = 0.5;
+  const speedSlider = document.getElementById('speedSlider');
+  speedSlider.addEventListener('input', e => {
+    speed = Number(e.target.value);
+    document.getElementById('speedVal').textContent = speed.toFixed(2);
+  });
+
+  // Faz zıplama butonları
+  const phaseBtns = document.querySelectorAll('.phase-btn');
+  phaseBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      // Animasyonu durdur
+      if (playing) {
+        playing = false;
+        playBtn.textContent = '▶  Oynat';
+        lastTs = 0;
+      }
+      const target = Number(btn.dataset.t);
+      t = target;
+      slider.value = t;
+      update(t);
+      // Aktif buton vurgusu (kısa süreli)
+      phaseBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  function tick(ts) {
+    if (playing) {
+      if (lastTs) {
+        t += (ts - lastTs) * speed;
+        if (t > cycle) t -= cycle;
+        slider.value = t;
+        update(t);
+      }
+      lastTs = ts;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  update(0);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="fonts/fonts.css">
+<title>Modül 2 — Lokal → Toplam Dipol</title>
+<style>
+:root {
+  --bg: #FAF8F3;
+  --surface: #FFFFFF;
+  --border: #E8E3D7;
+  --border-strong: #C8C0A8;
+  --text-primary: #2C2C2A;
+  --text-secondary: #6B6B65;
+  --text-muted: #9A9A92;
+  --accent: #6B2C1A;
+  --accent-light: #C97052;
+  --accent-bg: #FAECE7;
+  --total: #2E2C6B;
+  --total-light: #7F77DD;
+  --depol: #993C1D;
+  --depol-fill: #F5C4B3;
+  --depol-bg: #FAECE7;
+  --repol: #534AB7;
+  --repol-fill: #D8DAEC;
+  --repol-bg: #ECEDF5;
+  --grid: #F0EBE0;
+  --off: #C8C0A8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 24px;
+  min-height: 100vh;
+}
+.app { max-width: 1080px; margin: 0 auto; }
+header {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.module-tag {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+header h1 {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+header .sub {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+.lesson-note {
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: var(--accent-bg);
+  border-left: 3px solid var(--accent-light);
+  border-radius: 2px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.lesson-note strong {
+  color: var(--accent);
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-weight: 500;
+}
+.lesson-note .formula {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  background: var(--surface);
+  padding: 2px 6px;
+  border-radius: 2px;
+  margin: 0 2px;
+}
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.pane {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px;
+}
+.pane h2 {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--text-primary);
+}
+.pane .meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 2px 0 12px;
+  font-style: italic;
+  font-family: 'Spectral', serif;
+}
+.pane svg { display: block; width: 100%; height: auto; }
+.readout {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 10px;
+  text-align: center;
+  letter-spacing: 0.01em;
+  font-feature-settings: "tnum";
+}
+.readout strong { color: var(--text-primary); font-weight: 500; }
+.presets {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.presets h3 {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-style: italic;
+  margin-bottom: 10px;
+  letter-spacing: 0.02em;
+}
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.preset-btn {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 9px 4px 7px;
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  line-height: 1.2;
+}
+.preset-btn:hover {
+  background: var(--accent-bg);
+  border-color: var(--accent-light);
+}
+.preset-btn.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.preset-btn.active .preset-t { color: rgba(255,255,255,0.75); }
+.preset-t {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  font-feature-settings: "tnum";
+  font-weight: 400;
+}
+.chain-order {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}
+.chain-order .head {
+  font-family: 'Spectral', serif; font-style: italic; font-weight: 500;
+  font-size: 13px; color: var(--text-secondary);
+  margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+}
+.chain-order .head .reset {
+  font-family: 'IBM Plex Sans', sans-serif; font-style: normal;
+  font-size: 11.5px; padding: 4px 10px;
+  background: transparent; border: 1px solid var(--border-strong);
+  color: var(--text-secondary); border-radius: 3px; cursor: pointer;
+  transition: all 0.15s;
+}
+.chain-order .head .reset:hover { background: var(--accent-bg); color: var(--text-primary); border-color: var(--accent-light); }
+.chain-order-row {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  min-height: 36px; padding: 4px;
+  background: var(--bg); border-radius: 3px;
+}
+.chain-item {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 9px 5px 6px;
+  font-size: 12.5px; font-weight: 500;
+  background: var(--surface); border: 1px solid var(--border-strong);
+  border-left-width: 3px; border-radius: 3px;
+  cursor: grab; user-select: none;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.chain-item:hover { box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.chain-item.dragging { opacity: 0.4; cursor: grabbing; }
+.chain-item.depol { color: var(--depol); border-left-color: var(--depol); }
+.chain-item.repol { color: var(--repol); border-left-color: var(--repol); }
+.chain-item .grip {
+  font-size: 11px; color: var(--text-muted); letter-spacing: -2px;
+  padding-right: 2px;
+}
+.chain-item .order {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10.5px;
+  color: var(--text-muted); font-weight: 400;
+  margin-left: 2px;
+}
+.chain-item.drop-target {
+  border-left-width: 6px;
+  transform: translateX(2px);
+}
+.chain-empty {
+  font-family: 'Spectral', serif; font-style: italic;
+  font-size: 12px; color: var(--text-muted);
+  padding: 8px 4px; text-align: center; width: 100%;
+}
+.toggles {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.toggles h3 {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-style: italic;
+  margin-bottom: 10px;
+  letter-spacing: 0.02em;
+}
+.toggle-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.toggle-btn {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 7px 4px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.toggle-btn .tg-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-weight: 400;
+}
+.toggle-btn.depol { color: var(--depol); border-color: #E5C8BE; }
+.toggle-btn.depol.on { background: var(--depol-bg); border-color: var(--depol); }
+.toggle-btn.repol { color: var(--repol); border-color: #CFD0E0; }
+.toggle-btn.repol.on { background: var(--repol-bg); border-color: var(--repol); }
+.toggle-btn.off { background: var(--bg); color: var(--text-muted); border-color: var(--border); }
+.toggle-btn.off .tg-label { color: var(--text-muted); }
+.toggle-btn.off .tg-id { text-decoration: line-through; opacity: 0.6; }
+.toggle-btn:hover { transform: translateY(-1px); }
+.toggle-actions {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+  font-size: 11.5px;
+}
+.toggle-actions button {
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 400;
+  padding: 4px 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  cursor: pointer;
+  font-style: italic;
+  font-family: 'Spectral', serif;
+}
+.toggle-actions button:hover { color: var(--accent); border-color: var(--accent-light); }
+.status {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--total);
+  border-radius: 2px;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.status .scenario {
+  color: var(--total);
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 15px;
+}
+.status .metric {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  font-feature-settings: "tnum";
+}
+.status .metric strong { color: var(--text-primary); font-weight: 500; }
+.scenario-note {
+  margin-top: 8px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  font-style: italic;
+  font-family: 'Spectral', serif;
+}
+footer {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  font-family: 'Spectral', serif;
+  font-style: italic;
+}
+
+/* ===== Telefon / dar ekran (≤760 px) ===== */
+@media (max-width: 760px) {
+  body { padding-left: 10px !important; padding-right: 10px !important; }
+  .controls, .playback { flex-wrap: wrap; gap: 8px 10px; }
+  .controls input[type=range]:not(.speed-slider), .playback .time-slider { flex: 1 1 100%; order: 5; }
+  .phase-indicator { flex-basis: 100%; }
+  table { display: block; overflow-x: auto; max-width: 100%; }
+  svg { max-width: 100%; height: auto; }
+  .panels { grid-template-columns: 1fr; }
+  .preset-row { grid-template-columns: repeat(4, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="module-tag">Modül 2 — Hazırlık</div>
+  <h1>Lokal → Toplam Dipol</h1>
+  <p class="sub">Slayt 12 · Bir t anında 10 anatomik bölgenin lokal dipol katkıları + vektörel toplam</p>
+  <div class="lesson-note">
+    Kalp tek bir hareketli dipol değil, <strong>onuluk anatomik bölgenin lokal dipollerinin toplamı</strong>. Her bölge için
+    <span class="formula">w<sub>i</sub> · d̂<sub>i</sub> · g<sub>i</sub>(t)</span> — kütle ağırlığı, yön, ve t anında ne kadar aktif olduğu.
+    Toplam:
+    <span class="formula">H(t) = Σ w<sub>i</sub> · d̂<sub>i</sub> · g<sub>i</sub>(t)</span>.
+    Bir preset seçerek kalp döngüsünün anlamlı bir anına atla; bölgeleri tek tek kapatarak her birinin toplam dipole ne kadar
+    katkı yaptığını gözle.
+  </div>
+</header>
+
+<div class="panels">
+  <div class="pane">
+    <h2>Lokal kaynaklar</h2>
+    <div class="meta">Anlık dipol katkıları — <span style="color:var(--depol)">turuncu</span>: depolarizasyon, <span style="color:var(--repol)">mor</span>: repolarizasyon</div>
+    <svg id="heart" viewBox="0 0 340 320" role="img" aria-label="Kalp bölgeleri" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="depol-tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <ellipse cx="170" cy="170" rx="120" ry="135" fill="none" stroke="var(--border-strong)" stroke-width="0.5" stroke-dasharray="3 3"/>
+    </svg>
+  </div>
+  <div class="pane">
+    <h2>Vektörel toplam</h2>
+    <div class="meta">Aktif katkılar uçtan-uca dizilir — <span style="color:var(--total)">lacivert</span>: toplam H(t)</div>
+    <svg id="sum" viewBox="0 0 340 320" role="img" aria-label="Vektörel toplam" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="sum-tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="h-tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+    </svg>
+    <div class="readout">
+      |H| = <strong id="hmag">0.00</strong> ·
+      α = <strong id="hang">—</strong>° ·
+      H<sub>x</sub> = <strong id="hx">0.00</strong> ·
+      H<sub>y</sub> = <strong id="hy">0.00</strong>
+    </div>
+  </div>
+</div>
+
+<div class="presets">
+  <h3>Kardiyak döngüde anlamlı anlar</h3>
+  <div class="preset-row" id="preset-row"></div>
+</div>
+
+<div class="chain-order">
+  <div class="head">
+    <span>Toplam sırası — sürükle bırak ile değiştir (vektörel toplama kommütatiftir: yol değişse de sonuç H aynı kalır)</span>
+    <button id="reset-order" class="reset">↺ Otomatik sıraya dön</button>
+  </div>
+  <div class="chain-order-row" id="chain-order-row"></div>
+</div>
+
+<div class="toggles">
+  <h3>Bölge aç/kapat</h3>
+  <div class="toggle-grid" id="toggle-grid"></div>
+  <div class="toggle-actions">
+    <button id="all-on">Tümünü aç</button>
+    <button id="all-off">Tümünü kapat</button>
+    <button id="only-active">Sadece aktif olanları</button>
+  </div>
+</div>
+
+<div class="status">
+  <span class="scenario" id="scenario">P başlangıcı</span>
+  <span class="metric">t = <strong id="tval">25</strong> ms</span>
+  <span class="metric">aktif bölge sayısı: <strong id="active-count">1</strong> / <strong id="enabled-count">10</strong></span>
+</div>
+
+<div class="scenario-note" id="scenario-note">
+  Atriyal depolarizasyon yeni başladı — yalnızca RA'nın küçük bir katkısı var, henüz LA başlamadı.
+</div>
+
+<footer>
+  Akdeniz Üniversitesi Tıp Fakültesi · EKG Temelleri ve Einthoven Üçgeni · Modül 2 v1
+</footer>
+
+</div>
+
+<script>
+(function() {
+  // ============================================================
+  // Bölgesel kaynak modeli — v4 parametreleri
+  // ============================================================
+  const regions = [
+    { id:'RA',  t0:5,   tau:120, dir:75,   w:0.165, x:152, y:60,  type:'depol', label:'sağ atriyum' },
+    { id:'LA',  t0:35,  tau:110, dir:95,   w:0.137, x:198, y:60,  type:'depol', label:'sol atriyum' },
+    { id:'S',   t0:195, tau:25,  dir:-130, w:0.20,  x:175, y:130, type:'depol', label:'septum' },
+    { id:'RV',  t0:200, tau:45,  dir:95,   w:0.45,  x:115, y:165, type:'depol', label:'sağ ventrikül' },
+    { id:'LVA', t0:210, tau:45,  dir:65,   w:0.85,  x:230, y:230, type:'depol', label:'LV apeks' },
+    { id:'LVM', t0:225, tau:45,  dir:20,   w:0.55,  x:255, y:170, type:'depol', label:'LV mid' },
+    { id:'LVB', t0:245, tau:42,  dir:-30,  w:0.40,  x:230, y:110, type:'depol', label:'LV bazal' },
+    { id:'LVP', t0:265, tau:35,  dir:-80,  w:0.20,  x:175, y:265, type:'depol', label:'LV posterior' },
+    { id:'T1',  t0:380, tau:220, dir:75,   w:0.185, x:200, y:135, type:'repol', label:'T erken' },
+    { id:'T2',  t0:415, tau:200, dir:50,   w:0.165, x:200, y:210, type:'repol', label:'T geç' }
+  ];
+
+  const presets = [
+    { id:'diastol',  label:'Diastol',      t:0,   note:'Tüm bölgeler dinlenmede. H ≈ 0 — EKG izoelektrik (TP segmenti).' },
+    { id:'p_start',  label:'P başlangıcı', t:25,  note:'Atriyal depolarizasyon yeni başladı. Yalnızca RA aktif — küçük tek bir katkı, LA henüz başlamadı.' },
+    { id:'p_peak',   label:'P zirvesi',    t:80,  note:'RA ve LA birlikte ateşliyor. İki vektörün toplamı = P dalgasının dipolü, aşağı-sola yönelik.' },
+    { id:'q_wave',   label:'Q dalgası',    t:208, note:'Septum hastanın sağına ve yukarı doğru depolarize oluyor (−130°; ekranda sol-üst). Lead II için negatif izdüşüm → küçük Q. RV de başlamak üzere.' },
+    { id:'r_peak',   label:'R zirvesi',    t:232, note:'LV apeks zirvede, RV ve LV mid de aktif. Vektör toplamı maksimum (~1.18) ve normal kardiyak aks yönünde.' },
+    { id:'s_wave',   label:'S dalgası',    t:275, note:'LV bazal ve posterior bölgeler aktif. Vektör yön değiştiriyor — geç ventriküler depolarizasyon, S inişini üretiyor.' },
+    { id:'t_peak',   label:'T tepesi',     t:475, note:'Repolarizasyon — T₁ ve T₂ aktif. Depolarizasyonla aynı yönde (epi→endo + ters şarj = aynı yönde dipol), pozitif T dalgası.' }
+  ];
+
+  const ns = 'http://www.w3.org/2000/svg';
+  let currentPreset = presets[1]; // P başlangıcı
+  let currentT = currentPreset.t;
+  const enabled = {}; // hangi bölgeler açık
+  regions.forEach(r => enabled[r.id] = true);
+
+  function env(t, t0, tau) {
+    if (t < t0 || t > t0 + tau) return 0;
+    return Math.sin(Math.PI * (t - t0) / tau) ** 2;
+  }
+
+  function contributions(t) {
+    return regions.map(r => {
+      const g = enabled[r.id] ? env(t, r.t0, r.tau) : 0;
+      const rad = r.dir * Math.PI / 180;
+      const cx = r.w * g * Math.cos(rad);
+      const cy = r.w * g * Math.sin(rad);
+      return { r, g, cx, cy, active: g > 0.05 && enabled[r.id] };
+    });
+  }
+
+  function totalH(contribs) {
+    let hx = 0, hy = 0;
+    for (const c of contribs) { hx += c.cx; hy += c.cy; }
+    return { hx, hy };
+  }
+
+  // ============================================================
+  // Kalp paneli kurulumu (statik elemanlar)
+  // ============================================================
+  const heart = document.getElementById('heart');
+  for (const r of regions) {
+    const isRepol = r.type === 'repol';
+    const fillCol = isRepol ? 'var(--repol-fill)' : 'var(--depol-fill)';
+    const strokeCol = isRepol ? 'var(--repol)' : 'var(--depol)';
+    const labelCol = isRepol ? '#2E2C6B' : '#6B2C1A';
+
+    const c = document.createElementNS(ns, 'circle');
+    c.setAttribute('cx', r.x); c.setAttribute('cy', r.y); c.setAttribute('r', 14);
+    c.setAttribute('fill', fillCol); c.setAttribute('stroke', strokeCol);
+    c.setAttribute('stroke-width', '0.7'); c.setAttribute('opacity', '0.25');
+    c.id = 'rc-' + r.id; heart.appendChild(c);
+
+    const lbl = document.createElementNS(ns, 'text');
+    lbl.setAttribute('x', r.x); lbl.setAttribute('y', r.y + 4);
+    lbl.setAttribute('text-anchor', 'middle');
+    lbl.setAttribute('font-size', r.id.length > 2 ? '9' : '10');
+    lbl.setAttribute('font-weight', '500');
+    lbl.setAttribute('font-family', 'IBM Plex Sans, sans-serif');
+    lbl.setAttribute('fill', labelCol);
+    lbl.textContent = r.id; lbl.id = 'rl-' + r.id; heart.appendChild(lbl);
+
+    const arr = document.createElementNS(ns, 'line');
+    arr.setAttribute('x1', r.x); arr.setAttribute('y1', r.y);
+    arr.setAttribute('x2', r.x); arr.setAttribute('y2', r.y);
+    arr.setAttribute('stroke', labelCol); arr.setAttribute('stroke-width', '2.2');
+    arr.setAttribute('stroke-linecap', 'round');
+    arr.setAttribute('marker-end', 'url(#depol-tip)');
+    arr.id = 'ra-' + r.id; heart.appendChild(arr);
+  }
+
+  // ============================================================
+  // Vektörel toplam paneli kurulumu (statik elemanlar)
+  // ============================================================
+  const sumPanel = document.getElementById('sum');
+  const SX = 170, SY = 160;
+  let sh = '';
+  sh += '<circle cx="' + SX + '" cy="' + SY + '" r="120" fill="none" stroke="var(--border-strong)" stroke-width="0.5" stroke-dasharray="3 3"/>';
+  // hekzaksiyel referans çizgileri (zayıf)
+  const refLeads = [{n:'I',d:0},{n:'II',d:60},{n:'III',d:120}];
+  for (const l of refLeads) {
+    const rad = l.d * Math.PI / 180;
+    const dx = Math.cos(rad), dy = Math.sin(rad);
+    sh += '<line x1="' + (SX - 120*dx).toFixed(1) + '" y1="' + (SY - 120*dy).toFixed(1) + '" x2="' + (SX + 120*dx).toFixed(1) + '" y2="' + (SY + 120*dy).toFixed(1) + '" stroke="var(--grid)" stroke-width="0.5"/>';
+    sh += '<text x="' + (SX+134*dx).toFixed(1) + '" y="' + (SY+134*dy+4).toFixed(1) + '" text-anchor="middle" font-size="11" font-family="Spectral, serif" font-style="italic" fill="var(--text-muted)">' + l.n + '</text>';
+  }
+  // origin marker
+  sh += '<circle cx="' + SX + '" cy="' + SY + '" r="3" fill="var(--total)"/>';
+  sh += '<text x="' + (SX-8) + '" y="' + (SY-8) + '" text-anchor="end" font-size="11" font-family="Spectral, serif" font-style="italic" fill="var(--text-muted)">O</text>';
+  // chain group + H arrow (içeriği update'de doldurulur)
+  sh += '<g id="chain"></g>';
+  sh += '<line id="harr" x1="' + SX + '" y1="' + SY + '" x2="' + SX + '" y2="' + SY + '" stroke="var(--total)" stroke-width="3.5" stroke-linecap="round" marker-end="url(#h-tip)" opacity="0.9"/>';
+  sumPanel.innerHTML += sh;
+
+  // ============================================================
+  // Preset butonları
+  // ============================================================
+  const presetRow = document.getElementById('preset-row');
+  presets.forEach((p, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'preset-btn' + (idx === 1 ? ' active' : '');
+    btn.innerHTML = p.label + '<span class="preset-t">t = ' + p.t + '</span>';
+    btn.addEventListener('click', () => {
+      currentPreset = p;
+      currentT = p.t;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      update();
+    });
+    presetRow.appendChild(btn);
+  });
+
+  // ============================================================
+  // Toggle butonları
+  // ============================================================
+  const toggleGrid = document.getElementById('toggle-grid');
+  regions.forEach(r => {
+    const btn = document.createElement('button');
+    btn.className = 'toggle-btn ' + r.type + ' on';
+    btn.innerHTML = '<span class="tg-id">' + r.id + '</span><span class="tg-label">' + r.label + '</span>';
+    btn.dataset.id = r.id;
+    btn.addEventListener('click', () => {
+      enabled[r.id] = !enabled[r.id];
+      btn.classList.toggle('on');
+      btn.classList.toggle('off');
+      update();
+    });
+    toggleGrid.appendChild(btn);
+  });
+
+  document.getElementById('all-on').addEventListener('click', () => {
+    regions.forEach(r => enabled[r.id] = true);
+    refreshToggleBtns();
+    update();
+  });
+  document.getElementById('all-off').addEventListener('click', () => {
+    regions.forEach(r => enabled[r.id] = false);
+    refreshToggleBtns();
+    update();
+  });
+  document.getElementById('only-active').addEventListener('click', () => {
+    const contribs = regions.map(r => ({ id: r.id, g: env(currentT, r.t0, r.tau) }));
+    regions.forEach(r => {
+      const c = contribs.find(c => c.id === r.id);
+      enabled[r.id] = c.g > 0.05;
+    });
+    refreshToggleBtns();
+    update();
+  });
+  function refreshToggleBtns() {
+    document.querySelectorAll('.toggle-btn').forEach(b => {
+      const id = b.dataset.id;
+      if (enabled[id]) { b.classList.add('on'); b.classList.remove('off'); }
+      else { b.classList.add('off'); b.classList.remove('on'); }
+    });
+  }
+
+  // ============================================================
+  // Ana güncelleme
+  // ============================================================
+  const hmagEl = document.getElementById('hmag');
+  const hangEl = document.getElementById('hang');
+  const hxEl = document.getElementById('hx');
+  const hyEl = document.getElementById('hy');
+  const tvalEl = document.getElementById('tval');
+  const scenarioEl = document.getElementById('scenario');
+  const scenarioNoteEl = document.getElementById('scenario-note');
+  const activeCountEl = document.getElementById('active-count');
+  const enabledCountEl = document.getElementById('enabled-count');
+  const chainGroup = document.getElementById('chain');
+  const hArr = document.getElementById('harr');
+
+  const sumScale = 90;
+  const heartScale = 48;
+
+  // ============================================================
+  // Manuel sıralama (sürükle-bırak)
+  // chainOrder: aktif bölgelerin sıralı id listesi.
+  // syncChainOrder her update'te çağrılır: yeni aktif olanları sona ekler
+  // (t₀ sırasında), pasifleşenleri kaldırır, geri kalan sırayı korur.
+  // ============================================================
+  let chainOrder = [];
+  let lastOrderHash = '';
+  const regionById = {};
+  regions.forEach(r => { regionById[r.id] = r; });
+
+  function syncChainOrder(activeIds) {
+    const setActive = new Set(activeIds);
+    const kept = chainOrder.filter(id => setActive.has(id));
+    const added = activeIds.filter(id => !chainOrder.includes(id));
+    added.sort((a, b) => regionById[a].t0 - regionById[b].t0);
+    chainOrder = [...kept, ...added];
+  }
+
+  function renderChainOrder() {
+    const hash = chainOrder.join(',');
+    if (hash === lastOrderHash) return;  // değişmediyse DOM'u yeniden çizme (drag bozulmasın)
+    lastOrderHash = hash;
+
+    const row = document.getElementById('chain-order-row');
+    if (chainOrder.length === 0) {
+      row.innerHTML = '<div class="chain-empty">— bu anda aktif bölge yok —</div>';
+      return;
+    }
+    let html = '';
+    chainOrder.forEach((id, idx) => {
+      const r = regionById[id];
+      const cls = r.type === 'repol' ? 'repol' : 'depol';
+      html += `<div class="chain-item ${cls}" draggable="true" data-id="${id}">`
+            + `<span class="grip">⋮⋮</span>`
+            + `<span>${id}</span>`
+            + `<span class="order">${idx+1}</span>`
+            + `</div>`;
+    });
+    row.innerHTML = html;
+
+    // Drag handlers
+    let dragId = null;
+    row.querySelectorAll('.chain-item').forEach(item => {
+      item.addEventListener('dragstart', (e) => {
+        dragId = item.dataset.id;
+        item.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', dragId);
+      });
+      item.addEventListener('dragend', () => {
+        item.classList.remove('dragging');
+        row.querySelectorAll('.drop-target').forEach(el => el.classList.remove('drop-target'));
+        dragId = null;
+      });
+      item.addEventListener('dragover', (e) => {
+        if (dragId && dragId !== item.dataset.id) {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          row.querySelectorAll('.drop-target').forEach(el => el.classList.remove('drop-target'));
+          item.classList.add('drop-target');
+        }
+      });
+      item.addEventListener('dragleave', () => {
+        item.classList.remove('drop-target');
+      });
+      item.addEventListener('drop', (e) => {
+        e.preventDefault();
+        item.classList.remove('drop-target');
+        const dropId = item.dataset.id;
+        if (dragId && dragId !== dropId) {
+          const oldIdx = chainOrder.indexOf(dragId);
+          const newIdx = chainOrder.indexOf(dropId);
+          chainOrder.splice(oldIdx, 1);
+          chainOrder.splice(newIdx, 0, dragId);
+          lastOrderHash = '';  // hash invalidate → renderChainOrder yeniden DOM kursun
+          update();  // chain'i de yeniden çiz
+        }
+      });
+    });
+  }
+
+  document.getElementById('reset-order').addEventListener('click', () => {
+    chainOrder.sort((a, b) => regionById[a].t0 - regionById[b].t0);
+    lastOrderHash = '';
+    update();
+  });
+
+  function update() {
+    const t = currentT;
+    const contribs = contributions(t);
+    const { hx, hy } = totalH(contribs);
+
+    // Kalp paneli: bölge görünümleri
+    for (const c of contribs) {
+      const r = c.r;
+      const circle = document.getElementById('rc-' + r.id);
+      const arr = document.getElementById('ra-' + r.id);
+      const lbl = document.getElementById('rl-' + r.id);
+
+      if (!enabled[r.id]) {
+        circle.setAttribute('opacity', '0.10');
+        circle.setAttribute('fill', '#EEE9DC');
+        circle.setAttribute('stroke', 'var(--off)');
+        lbl.setAttribute('fill', 'var(--text-muted)');
+        lbl.setAttribute('opacity', '0.5');
+        arr.setAttribute('opacity', '0');
+        arr.setAttribute('x2', r.x); arr.setAttribute('y2', r.y);
+      } else {
+        const isRepol = r.type === 'repol';
+        circle.setAttribute('fill', isRepol ? 'var(--repol-fill)' : 'var(--depol-fill)');
+        circle.setAttribute('stroke', isRepol ? 'var(--repol)' : 'var(--depol)');
+        circle.setAttribute('opacity', (0.20 + 0.80 * c.g).toFixed(2));
+        lbl.setAttribute('fill', isRepol ? '#2E2C6B' : '#6B2C1A');
+        lbl.setAttribute('opacity', '1');
+        const len = r.w * c.g * heartScale;
+        const rad = r.dir * Math.PI / 180;
+        arr.setAttribute('x2', (r.x + len * Math.cos(rad)).toFixed(1));
+        arr.setAttribute('y2', (r.y + len * Math.sin(rad)).toFixed(1));
+        arr.setAttribute('opacity', Math.max(0.12, c.g).toFixed(2));
+      }
+    }
+
+    // Vektörel toplam paneli: chain
+    // Aktif bölgeleri MANUEL SIRALAMA (chainOrder) kullanarak diziyoruz
+    // chainOrder ilk kez veya aktif liste değiştiğinde t₀ ile başlatılır,
+    // ama öğrenci sürükle-bırak ile değiştirebilir.
+    const contribById = {};
+    contribs.forEach(c => { contribById[c.r.id] = c; });
+    const activeIds = contribs.filter(c => c.active).map(c => c.r.id);
+    syncChainOrder(activeIds);
+    const active = chainOrder.map(id => contribById[id]).filter(Boolean);
+
+    let chainHtml = '';
+    let cx = SX, cy = SY;
+    for (let i = 0; i < active.length; i++) {
+      const c = active[i];
+      const nx = cx + c.cx * sumScale;
+      const ny = cy + c.cy * sumScale;
+      const col = c.r.type === 'repol' ? 'var(--repol)' : 'var(--depol)';
+      chainHtml += '<line x1="' + cx.toFixed(1) + '" y1="' + cy.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y2="' + ny.toFixed(1) + '" stroke="' + col + '" stroke-width="2" stroke-linecap="round" opacity="0.85" marker-end="url(#sum-tip)"/>';
+      // bölge etiketi segmentin ortasında
+      const midx = (cx + nx) / 2, midy = (cy + ny) / 2;
+      const segLen = Math.hypot(nx - cx, ny - cy);
+      if (segLen > 18) {
+        // perpendicular offset for label
+        const nxPerp = -(ny - cy) / segLen, nyPerp = (nx - cx) / segLen;
+        chainHtml += '<text x="' + (midx + nxPerp * 9).toFixed(1) + '" y="' + (midy + nyPerp * 9 + 3).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="500" font-family="IBM Plex Sans, sans-serif" fill="' + col + '" opacity="0.85">' + c.r.id + '</text>';
+      }
+      cx = nx; cy = ny;
+    }
+    chainGroup.innerHTML = chainHtml;
+
+    // H arrow (origin → chain endpoint)
+    const hxPx = SX + hx * sumScale;
+    const hyPx = SY + hy * sumScale;
+    if (Math.hypot(hx, hy) > 0.02) {
+      hArr.setAttribute('x2', hxPx.toFixed(1));
+      hArr.setAttribute('y2', hyPx.toFixed(1));
+      hArr.setAttribute('opacity', '0.9');
+    } else {
+      hArr.setAttribute('x2', SX);
+      hArr.setAttribute('y2', SY);
+      hArr.setAttribute('opacity', '0');
+    }
+
+    // Readout
+    const mag = Math.sqrt(hx*hx + hy*hy);
+    hmagEl.textContent = mag.toFixed(2);
+    hangEl.textContent = mag > 0.02 ? Math.round(Math.atan2(hy, hx) * 180 / Math.PI) : '—';
+    hxEl.textContent = hx.toFixed(2);
+    hyEl.textContent = hy.toFixed(2);
+    tvalEl.textContent = t;
+
+    // Status
+    scenarioEl.textContent = currentPreset.label;
+    scenarioNoteEl.textContent = currentPreset.note;
+    activeCountEl.textContent = active.length;
+    enabledCountEl.textContent = regions.filter(r => enabled[r.id]).length;
+
+    // Sürükle-bırak widget'ını güncelle (sadece sıra değiştiyse DOM rebuilt)
+    renderChainOrder();
+  }
+
+  update();
+})();
+</script>
+</body>
+</html>

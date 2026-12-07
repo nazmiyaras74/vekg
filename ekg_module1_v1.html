@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="fonts/fonts.css">
+<title>Modül 1 — Dipol ve Voltmetre Laboratuvarı — v1</title>
+<style>
+:root {
+  --bg: #FAF8F3;
+  --surface: #FFFFFF;
+  --border: #E8E3D7;
+  --border-strong: #C8C0A8;
+  --text-primary: #2C2C2A;
+  --text-secondary: #6B6B65;
+  --text-muted: #9A9A92;
+  --accent: #6B2C1A;
+  --accent-light: #C97052;
+  --accent-bg: #FAECE7;
+  --total: #2E2C6B;
+  --grid: #F0EBE0;
+  --pos: #993C1D;
+  --neg: #534AB7;
+  --pos-soft: #F5DCD2;
+  --neg-soft: #DDDAEF;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 24px;
+  min-height: 100vh;
+}
+.app { max-width: 1100px; margin: 0 auto; }
+
+header {
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+header .module-tag {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+header h1 {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+}
+header h1 em {
+  font-style: italic;
+  color: var(--text-muted);
+  font-size: 18px;
+  font-weight: 400;
+}
+header p.intro {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  max-width: 820px;
+}
+header p.intro em { color: var(--accent); font-style: italic; font-weight: 500; }
+.lesson-note {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: var(--accent-bg);
+  border-left: 3px solid var(--accent-light);
+  border-radius: 2px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+.lesson-note strong {
+  color: var(--accent);
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-weight: 500;
+}
+
+/* Toggle bar */
+.toggle-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.toggle-label {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.seg {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.seg button {
+  font-family: inherit;
+  font-size: 12.5px;
+  padding: 6px 14px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'IBM Plex Mono', monospace;
+  font-feature-settings: "tnum";
+}
+.seg button.active {
+  background: var(--accent);
+  color: white;
+}
+.seg button:not(.active):hover {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.check-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+.check-toggle input { accent-color: var(--accent); cursor: pointer; }
+
+/* Layout */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.main-viz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px;
+}
+.main-viz svg { display: block; width: 100%; height: auto; touch-action: none; }
+.viz-cap {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 6px;
+}
+
+/* Side panel */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 12px 14px;
+}
+.card.voltmeter {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-bg);
+}
+.card .title {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.card.voltmeter .vbig {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-align: center;
+  font-feature-settings: "tnum";
+  padding: 4px 0 2px;
+}
+.card.voltmeter .vbig .unit {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-left: 4px;
+}
+.card.voltmeter .sub {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+.card .title.dipole-title { color: var(--total); }
+.card .title.probe-title { color: var(--text-secondary); }
+.card .row {
+  font-family: 'IBM Plex Mono', monospace;
+  font-feature-settings: "tnum";
+  font-size: 12.5px;
+  color: var(--text-primary);
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 0;
+}
+.card .row .k { color: var(--text-muted); }
+.formula-card {
+  background: var(--bg);
+  border: 1px dashed var(--border-strong);
+  border-radius: 3px;
+  padding: 10px 14px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-feature-settings: "tnum";
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.formula-card .head {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+  font-feature-settings: normal;
+}
+.formula-card .line {
+  display: flex;
+  justify-content: space-between;
+  padding: 1px 0;
+}
+.formula-card .line.eq {
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+  padding-top: 5px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* Controls */
+.controls-pane {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+}
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.slider-row:last-of-type { margin-bottom: 0; }
+.slider-row label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  min-width: 100px;
+  font-family: 'Spectral', serif;
+  font-style: italic;
+}
+.slider-row input[type=range] {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  outline: none;
+}
+.slider-row input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.slider-row input[type=range]::-moz-range-thumb {
+  width: 14px; height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+.slider-row .val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  min-width: 56px;
+  text-align: right;
+  font-feature-settings: "tnum";
+}
+.btn-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+button.secondary {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 7px 14px;
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+button.secondary:hover { background: var(--accent-bg); border-color: var(--accent-light); }
+
+/* Preset buttons for quick probe positions */
+.presets {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+button.preset {
+  font-family: inherit;
+  font-size: 12px;
+  padding: 5px 10px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  cursor: pointer;
+  font-family: 'Spectral', serif;
+  font-style: italic;
+}
+button.preset:hover {
+  background: var(--accent-bg);
+  border-color: var(--accent-light);
+  color: var(--accent);
+}
+
+/* SVG element styles */
+.grid-line { stroke: var(--grid); stroke-width: 0.6; }
+.axis-line { stroke: var(--border-strong); stroke-width: 0.8; stroke-dasharray: 3 4; opacity: 0.6; }
+.dipole-arrow { stroke: var(--total); stroke-width: 3; stroke-linecap: round; fill: none; }
+.dipole-pole-pos { fill: var(--pos); }
+.dipole-pole-neg { fill: var(--neg); }
+.pole-label {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  fill: white;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.r-vector { stroke: var(--text-muted); stroke-width: 1.2; stroke-dasharray: 4 4; fill: none; opacity: 0.7; }
+.probe {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2;
+  cursor: grab;
+}
+.probe.dragging { cursor: grabbing; }
+.probe-label {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 12px;
+  fill: var(--accent);
+  text-anchor: middle;
+  pointer-events: none;
+}
+.probe-v-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  font-feature-settings: "tnum";
+  text-anchor: start;
+  pointer-events: none;
+  fill: var(--text-primary);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.probe-v-label.pos { fill: var(--pos); }
+.probe-v-label.neg { fill: var(--neg); }
+.probe-v-label.zero { fill: var(--text-muted); }
+.eq-circle-pos { fill: none; stroke: var(--pos); stroke-width: 1; opacity: 0.5; }
+.eq-circle-neg { fill: none; stroke: var(--neg); stroke-width: 1; opacity: 0.5; }
+.eq-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9.5px;
+  font-feature-settings: "tnum";
+  pointer-events: none;
+}
+.angle-arc { fill: none; stroke: var(--text-muted); stroke-width: 1; opacity: 0.7; }
+.angle-label {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 11px;
+  fill: var(--text-secondary);
+  pointer-events: none;
+}
+
+footer {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  font-family: 'Spectral', serif;
+  font-style: italic;
+}
+
+/* ===== Telefon / dar ekran (≤760 px) ===== */
+@media (max-width: 760px) {
+  body { padding-left: 10px !important; padding-right: 10px !important; }
+  .controls, .playback { flex-wrap: wrap; gap: 8px 10px; }
+  .controls input[type=range]:not(.speed-slider), .playback .time-slider { flex: 1 1 100%; order: 5; }
+  .phase-indicator { flex-basis: 100%; }
+  table { display: block; overflow-x: auto; max-width: 100%; }
+  svg { max-width: 100%; height: auto; }
+
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="module-tag">Modül 1 / 7 · Hazırlık</div>
+  <h1>Dipol ve Voltmetre <em>Laboratuvarı</em></h1>
+  <p class="intro">
+    Tek dipol + tek prob = bir voltmetre okuma. Probu sürükleyin: dipole göre konumunun voltajı nasıl belirlediğini gözlemleyin.
+    Voltaj, dipol vektörünün proba doğru yöndeki bileşeni — <em>V = H · r̂</em>.
+  </p>
+  <div class="lesson-note">
+    <strong>Üç anahtar konfigürasyon:</strong> Probu dipol ekseni boyunca yerleştirin → V maksimum pozitif. 90° dönün (dik yöne) → V sıfır. Karşı yöne götürün → V maksimum negatif. Einthoven üçgenindeki üç derivasyon, bu temel ölçümün üç farklı yöndeki versiyonudur.
+  </div>
+</header>
+
+<div class="toggle-bar">
+  <span class="toggle-label">Voltaj modeli:</span>
+  <div class="seg" id="seg-mode">
+    <button data-mode="dir" class="active">V = H · r̂</button>
+    <button data-mode="dist">V = (H · r̂) / r</button>
+    <button data-mode="finite">Sonlu dipol</button>
+  </div>
+  <span class="toggle-label">Alan:</span>
+  <label class="check-toggle">
+    <input type="checkbox" id="show-eq"> Eş-potansiyel halkalar
+  </label>
+</div>
+
+<div class="layout">
+  <div class="main-viz">
+    <svg id="lab" viewBox="0 0 600 460" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow-tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- ============ Grid background ============ -->
+      <g id="grid"></g>
+
+      <!-- ============ Coordinate axes through dipole origin (faint) ============ -->
+      <line class="axis-line" x1="40" y1="230" x2="560" y2="230"/>
+      <line class="axis-line" x1="220" y1="30" x2="220" y2="430"/>
+
+      <!-- ============ Equipotential circles (toggleable, populated by JS) ============ -->
+      <g id="equipotentials"></g>
+
+      <!-- ============ r vector (dashed line from dipole origin to probe) ============ -->
+      <line id="r-vec" class="r-vector" x1="220" y1="230" x2="440" y2="230"/>
+
+      <!-- ============ Angle arc between H direction and r (when both are visible) ============ -->
+      <path id="angle-arc" class="angle-arc" d=""/>
+      <text id="angle-arc-label" class="angle-label" x="0" y="0"></text>
+
+      <!-- ============ Dipole (origin etrafında simetrik: − ←→ + arrow merkezi origin) ============ -->
+      <g id="dipole">
+        <!-- Arrow from − pole through center to + pole -->
+        <line id="dipole-arrow" class="dipole-arrow"
+              x1="170" y1="230" x2="270" y2="230"
+              marker-end="url(#arrow-tip)"/>
+        <!-- Negative pole (one end of arrow, sol tarafta varsayılan) -->
+        <circle id="neg-pole" class="dipole-pole-neg" cx="170" cy="230" r="8"/>
+        <text id="neg-pole-text" class="pole-label" x="170" y="230">−</text>
+        <!-- Positive pole (other end of arrow, sağ tarafta varsayılan) -->
+        <circle id="pos-pole" class="dipole-pole-pos" cx="270" cy="230" r="8"/>
+        <text id="pos-pole-text" class="pole-label" x="270" y="230">+</text>
+        <!-- Origin marker (dipolün geometrik merkezi — eş-potansiyellerin yakınsadığı nokta) -->
+        <circle cx="220" cy="230" r="2.5" fill="var(--total)" opacity="0.7"/>
+        <!-- H label, ok merkezine yakın, dik kaydırılmış -->
+        <text id="h-label" x="220" y="214" font-family="Spectral, serif" font-style="italic" font-size="14" font-weight="500" fill="var(--total)" text-anchor="middle">H</text>
+      </g>
+
+      <!-- ============ Probe (draggable) ============ -->
+      <g id="probe-grp">
+        <circle id="probe" class="probe" cx="440" cy="230" r="10"/>
+        <text class="probe-label" x="440" y="208">prob</text>
+        <text id="probe-v-label" class="probe-v-label" x="455" y="234">+0.00 mV</text>
+      </g>
+
+    </svg>
+    <div class="viz-cap">Dipol kalbi temsil etmiyor — soyut bir kaynak. Modül 3'te bu kavram bedene yerleştirilir.</div>
+  </div>
+
+  <div class="side">
+    <div class="card voltmeter">
+      <div class="title">Voltmetre okuması</div>
+      <div class="vbig"><span id="v-readout">+0.00</span><span class="unit">mV</span></div>
+      <div class="sub" id="v-sub">prob konumundaki potansiyel</div>
+    </div>
+
+    <div class="card">
+      <div class="title dipole-title">Dipol H</div>
+      <div class="row"><span class="k">|H|</span><span id="hmag">1.00</span></div>
+      <div class="row"><span class="k">α (yön)</span><span id="hang">+0°</span></div>
+    </div>
+
+    <div class="card">
+      <div class="title probe-title">Prob (dipol kaynağına göre)</div>
+      <div class="row"><span class="k">|r|</span><span id="rmag">220 px</span></div>
+      <div class="row"><span class="k">θ (H, r̂)</span><span id="rang">0°</span></div>
+      <div class="row"><span class="k">cos θ</span><span id="costh">+1.000</span></div>
+    </div>
+
+    <div class="formula-card" id="formula-card-ideal">
+      <div class="head" id="formula-head">V = H · r̂ = |H| · cos θ</div>
+      <div class="line"><span>|H|</span><span id="f-h">1.00</span></div>
+      <div class="line"><span>cos θ</span><span id="f-cos">+1.000</span></div>
+      <div class="line" id="f-rline"><span>(r_ref / |r|)²</span><span id="f-r">1.000</span></div>
+      <div class="line eq"><span>V</span><span id="f-v">+1.00 mV</span></div>
+    </div>
+    <div class="formula-card" id="formula-card-finite" style="display:none;">
+      <div class="head">V = k · q · (1/r₊ − 1/r₋)</div>
+      <div class="line"><span>r₊ (proba + kutuptan)</span><span id="f-rpos">170 px</span></div>
+      <div class="line"><span>r₋ (proba − kutuptan)</span><span id="f-rneg">270 px</span></div>
+      <div class="line"><span>1/r₊ − 1/r₋</span><span id="f-dinvr">+0.00218</span></div>
+      <div class="line eq"><span>V</span><span id="f-vfin">+1.00 mV</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls-pane">
+  <div class="slider-row">
+    <label>Dipol genlik</label>
+    <input type="range" id="magSlider" min="0.2" max="1.5" step="0.01" value="1.00"/>
+    <span class="val" id="magVal">1.00</span>
+  </div>
+  <div class="slider-row">
+    <label>Dipol açı</label>
+    <input type="range" id="angSlider" min="-180" max="180" step="1" value="0"/>
+    <span class="val" id="angVal">+0°</span>
+  </div>
+  <div class="btn-row">
+    <span style="font-family:'Spectral',serif;font-style:italic;font-size:12.5px;color:var(--text-muted);align-self:center">Probu hızla yerleştir:</span>
+    <div class="presets">
+      <button class="preset" data-preset="along">Eksen boyunca (V max)</button>
+      <button class="preset" data-preset="perp">Dik (V = 0)</button>
+      <button class="preset" data-preset="opp">Karşı eksen (V min)</button>
+      <button class="preset" data-preset="reset">Sıfırla</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Akdeniz Üniversitesi Tıp Fakültesi · EKG Temelleri ve Einthoven Üçgeni · Modül 1 mockup v1
+</footer>
+
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ============================================================
+  // Geometri sabitleri (SVG koordinatları)
+  // ============================================================
+  const ORIGIN = { x: 220, y: 230 };  // Dipol merkezi (eş-potansiyellerin yakınsama noktası)
+  const ARROW_SCALE = 100;            // px / mV (dipol toplam uzunluğu = pole-to-pole)
+  const R_REF = 220;                  // px — uzaklık modunda referans yarıçap
+  const R_MIN = 30;                   // px — singularity'den korunma
+  const PROBE_DEFAULT = { x: 440, y: 230 };  // Eksen üzerinde
+
+  // ============================================================
+  // Durum
+  // ============================================================
+  let state = {
+    H_mag: 1.00,
+    H_ang_deg: 0,         // SVG konvansiyonu: 0° = sağ, +90° = aşağı
+    probe: { ...PROBE_DEFAULT },
+    mode: 'dir',          // 'dir' veya 'dist'
+    showEq: false
+  };
+
+  // ============================================================
+  // DOM referansları
+  // ============================================================
+  const $ = id => document.getElementById(id);
+  const svg = $('lab');
+  const gridG = $('grid');
+  const eqG = $('equipotentials');
+  const dipoleArrow = $('dipole-arrow');
+  const negPole = $('neg-pole');
+  const negPoleText = $('neg-pole-text');
+  const posPole = $('pos-pole');
+  const posPoleText = $('pos-pole-text');
+  const hLabel = $('h-label');
+  const rVec = $('r-vec');
+  const angleArc = $('angle-arc');
+  const angleLabel = $('angle-arc-label');
+  const probeEl = $('probe');
+  const probeLabel = svg.querySelector('#probe-grp .probe-label');
+  const probeVLabel = $('probe-v-label');
+
+  const vReadout = $('v-readout');
+  const vSub = $('v-sub');
+  const hmagEl = $('hmag'), hangEl = $('hang');
+  const rmagEl = $('rmag'), rangEl = $('rang'), costhEl = $('costh');
+  const formulaHead = $('formula-head');
+  const fH = $('f-h'), fCos = $('f-cos'), fR = $('f-r'), fV = $('f-v'), fRline = $('f-rline');
+
+  const magSlider = $('magSlider'), magVal = $('magVal');
+  const angSlider = $('angSlider'), angVal = $('angVal');
+
+  // ============================================================
+  // Grid çizimi (statik)
+  // ============================================================
+  (function drawGrid() {
+    const W = 600, H = 460, step = 25;
+    let s = '';
+    for (let x = step; x < W; x += step) {
+      s += `<line class="grid-line" x1="${x}" y1="0" x2="${x}" y2="${H}"/>`;
+    }
+    for (let y = step; y < H; y += step) {
+      s += `<line class="grid-line" x1="0" y1="${y}" x2="${W}" y2="${y}"/>`;
+    }
+    gridG.innerHTML = s;
+  })();
+
+  // ============================================================
+  // Eş-potansiyel halkaları
+  // dir modu (V = H·cos θ): origin'den çıkan radyal ışınlar (sabit cos θ)
+  // dist modu (V = H·cos θ · r_ref/r): dipol-merkezli teğet çemberler
+  // finite modu (V = k·(1/r₊ − 1/r₋)): gerçek iki nokta yük konturları (marching squares)
+  // ============================================================
+  function drawEquipotentials() {
+    if (!state.showEq) { eqG.innerHTML = ''; return; }
+    const H = state.H_mag;
+    const th = state.H_ang_deg * Math.PI / 180;
+    const cosT = Math.cos(th), sinT = Math.sin(th);
+    let s = '';
+
+    if (state.mode === 'dist') {
+      // Uzaklık modu (V = (H·r̂)·r_ref/r): eş-potansiyeller dipol merkezinden
+      // geçen teğet çemberlerdir. V = c için merkez (H·r_ref/(2c), 0)
+      // dipol-hizalı çerçevede, yarıçap |H·r_ref/(2c)|.
+      const vals = [0.3, 0.6, 1.0, 1.5];
+      for (const v of vals) {
+        for (const sign of [+1, -1]) {
+          const c = sign * v;
+          const local_cx = H * R_REF / (2 * c);
+          const r = Math.abs(local_cx);
+          if (r > 800) continue;
+          const cx = ORIGIN.x + local_cx * cosT;
+          const cy = ORIGIN.y + local_cx * sinT;
+          const cls = sign > 0 ? 'eq-circle-pos' : 'eq-circle-neg';
+          s += `<circle class="${cls}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}"/>`;
+        }
+      }
+      // V = 0 eş-potansiyeli: dipole dik geçen çizgi
+      const perpDx = -sinT, perpDy = cosT;
+      const ext = 300;
+      s += `<line stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2 5" opacity="0.6"
+                  x1="${(ORIGIN.x - ext*perpDx).toFixed(1)}" y1="${(ORIGIN.y - ext*perpDy).toFixed(1)}"
+                  x2="${(ORIGIN.x + ext*perpDx).toFixed(1)}" y2="${(ORIGIN.y + ext*perpDy).toFixed(1)}"/>`;
+    } else if (state.mode === 'dir') {
+      // Yön modu (V = H·r̂ = |H|·cos θ): V yalnız θ'ya bağlı, |r|'ye değil.
+      // Eş-potansiyel = sabit cos θ doğrultuları = origin'den çıkan radyal ışınlar.
+      // cos θ değerleri ±0.866 (±30°), ±0.5 (±60°), 0 (±90°, dik çizgi).
+      const cosValues = [0.866, 0.5, -0.5, -0.866];
+      const rayLen = 240;
+      for (const c of cosValues) {
+        const phi = Math.acos(c);  // 0..π aralığı
+        for (const sign of [+1, -1]) {
+          const ang = th + sign * phi;
+          const x_end = ORIGIN.x + rayLen * Math.cos(ang);
+          const y_end = ORIGIN.y + rayLen * Math.sin(ang);
+          const cls = c >= 0 ? 'eq-circle-pos' : 'eq-circle-neg';
+          s += `<line class="${cls}" stroke-width="1.2"
+                      x1="${ORIGIN.x}" y1="${ORIGIN.y}"
+                      x2="${x_end.toFixed(1)}" y2="${y_end.toFixed(1)}"/>`;
+        }
+      }
+      // V = 0 doğrultusu: H'a dik tam çizgi (cos θ = 0)
+      const perpAng = th + Math.PI / 2;
+      const pdx = Math.cos(perpAng), pdy = Math.sin(perpAng);
+      const ext = 260;
+      s += `<line stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2 5" opacity="0.6"
+                  x1="${(ORIGIN.x - ext*pdx).toFixed(1)}" y1="${(ORIGIN.y - ext*pdy).toFixed(1)}"
+                  x2="${(ORIGIN.x + ext*pdx).toFixed(1)}" y2="${(ORIGIN.y + ext*pdy).toFixed(1)}"/>`;
+    } else {
+      // Sonlu dipol: V(x,y) = K · [1/r₊ − 1/r₋], marching squares ile kontur çıkarımı
+      s += drawFiniteContours(H, th);
+    }
+
+    eqG.innerHTML = s;
+  }
+
+  // ============================================================
+  // Sonlu dipol eş-potansiyel konturları — marching squares
+  // ============================================================
+  function drawFiniteContours(H, th) {
+    const K_FINITE = 460;
+    const halfLen = 0.5 * H * ARROW_SCALE;
+    const cosT = Math.cos(th), sinT = Math.sin(th);
+    const posPx = ORIGIN.x + halfLen * cosT;
+    const posPy = ORIGIN.y + halfLen * sinT;
+    const negPx = ORIGIN.x - halfLen * cosT;
+    const negPy = ORIGIN.y - halfLen * sinT;
+
+    // Grid: SVG viewbox 0..600 × 0..460 (yaklaşık), 8 px adım
+    const X0 = 8, X1 = 592, Y0 = 8, Y1 = 452;
+    const STEP = 8;
+    const NX = Math.floor((X1 - X0) / STEP) + 1;
+    const NY = Math.floor((Y1 - Y0) / STEP) + 1;
+
+    // Grid'i V değerleriyle doldur
+    const grid = new Float32Array(NX * NY);
+    for (let j = 0; j < NY; j++) {
+      const y = Y0 + j * STEP;
+      for (let i = 0; i < NX; i++) {
+        const x = X0 + i * STEP;
+        const rP = Math.max(Math.hypot(x - posPx, y - posPy), R_MIN);
+        const rN = Math.max(Math.hypot(x - negPx, y - negPy), R_MIN);
+        grid[j * NX + i] = K_FINITE * (1 / rP - 1 / rN);
+      }
+    }
+
+    // Eş-potansiyel seviyeleri: ±0.2, ±0.5, ±1.0, ±2.0, ±4.0 mV
+    const levels = [-4.0, -2.0, -1.0, -0.5, -0.2, 0.2, 0.5, 1.0, 2.0, 4.0];
+    let out = '';
+
+    for (const level of levels) {
+      const cls = level > 0 ? 'eq-circle-pos' : 'eq-circle-neg';
+      let pathD = '';
+      // Marching squares: her 2×2 hücre için
+      for (let j = 0; j < NY - 1; j++) {
+        for (let i = 0; i < NX - 1; i++) {
+          const v0 = grid[j * NX + i];       // sol-üst
+          const v1 = grid[j * NX + i + 1];   // sağ-üst
+          const v2 = grid[(j + 1) * NX + i + 1]; // sağ-alt
+          const v3 = grid[(j + 1) * NX + i]; // sol-alt
+          const b = (v0 >= level ? 1 : 0)
+                  | (v1 >= level ? 2 : 0)
+                  | (v2 >= level ? 4 : 0)
+                  | (v3 >= level ? 8 : 0);
+          if (b === 0 || b === 15) continue;
+
+          const x = X0 + i * STEP, y = Y0 + j * STEP;
+          // Kenar kesişim noktaları (lineer interp)
+          const lerp = (a, b, va, vb) => a + (level - va) / (vb - va) * (b - a);
+          const top    = () => ({ x: lerp(x, x + STEP, v0, v1), y: y });
+          const right  = () => ({ x: x + STEP, y: lerp(y, y + STEP, v1, v2) });
+          const bottom = () => ({ x: lerp(x, x + STEP, v3, v2), y: y + STEP });
+          const left   = () => ({ x: x, y: lerp(y, y + STEP, v0, v3) });
+
+          const seg = (p, q) => `M${p.x.toFixed(1)} ${p.y.toFixed(1)}L${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+          switch (b) {
+            case 1: case 14: pathD += seg(left(), top()); break;
+            case 2: case 13: pathD += seg(top(), right()); break;
+            case 4: case 11: pathD += seg(right(), bottom()); break;
+            case 8: case 7:  pathD += seg(left(), bottom()); break;
+            case 3: case 12: pathD += seg(left(), right()); break;
+            case 6: case 9:  pathD += seg(top(), bottom()); break;
+            // Ambiguous cases (5, 10) — center value ile çöz
+            case 5: {
+              const center = (v0 + v1 + v2 + v3) / 4;
+              if (center >= level) { pathD += seg(top(), right()) + seg(left(), bottom()); }
+              else { pathD += seg(left(), top()) + seg(right(), bottom()); }
+              break;
+            }
+            case 10: {
+              const center = (v0 + v1 + v2 + v3) / 4;
+              if (center >= level) { pathD += seg(left(), top()) + seg(right(), bottom()); }
+              else { pathD += seg(top(), right()) + seg(left(), bottom()); }
+              break;
+            }
+          }
+        }
+      }
+      if (pathD) {
+        out += `<path class="${cls}" d="${pathD}" stroke-width="1" fill="none"/>`;
+      }
+    }
+
+    // V = 0 düzlemi: dipole dik geçen çizgi (kutuplar arasındaki orta nokta)
+    const perpDx = -sinT, perpDy = cosT;
+    const ext = 300;
+    out += `<line stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2 5" opacity="0.6"
+                  x1="${(ORIGIN.x - ext*perpDx).toFixed(1)}" y1="${(ORIGIN.y - ext*perpDy).toFixed(1)}"
+                  x2="${(ORIGIN.x + ext*perpDx).toFixed(1)}" y2="${(ORIGIN.y + ext*perpDy).toFixed(1)}"/>`;
+
+    return out;
+  }
+
+  // ============================================================
+  // Dipol oku güncelle
+  // ============================================================
+  function updateDipole() {
+    const rad = state.H_ang_deg * Math.PI / 180;
+    const halfLen = 0.5 * state.H_mag * ARROW_SCALE;
+    const cosR = Math.cos(rad), sinR = Math.sin(rad);
+
+    // Kutuplar origin etrafında simetrik: − bir yanda, + diğer yanda
+    const negX = ORIGIN.x - halfLen * cosR;
+    const negY = ORIGIN.y - halfLen * sinR;
+    const posX = ORIGIN.x + halfLen * cosR;
+    const posY = ORIGIN.y + halfLen * sinR;
+
+    // Ok − kutbundan + kutbuna, origin'den geçer
+    dipoleArrow.setAttribute('x1', negX.toFixed(1));
+    dipoleArrow.setAttribute('y1', negY.toFixed(1));
+    dipoleArrow.setAttribute('x2', posX.toFixed(1));
+    dipoleArrow.setAttribute('y2', posY.toFixed(1));
+
+    negPole.setAttribute('cx', negX.toFixed(1));
+    negPole.setAttribute('cy', negY.toFixed(1));
+    negPoleText.setAttribute('x', negX.toFixed(1));
+    negPoleText.setAttribute('y', negY.toFixed(1));
+
+    posPole.setAttribute('cx', posX.toFixed(1));
+    posPole.setAttribute('cy', posY.toFixed(1));
+    posPoleText.setAttribute('x', posX.toFixed(1));
+    posPoleText.setAttribute('y', posY.toFixed(1));
+
+    // H etiketi origin etrafında, oka dik kaydırılmış
+    const perpX = -sinR * 14;
+    const perpY = cosR * 14;
+    hLabel.setAttribute('x', (ORIGIN.x + perpX).toFixed(1));
+    hLabel.setAttribute('y', (ORIGIN.y + perpY + 4).toFixed(1));
+  }
+
+  // ============================================================
+  // Ana güncelleme — voltaj hesabı + görsel
+  // ============================================================
+  function update() {
+    // Dipol vektörü H = (Hx, Hy)
+    const rad = state.H_ang_deg * Math.PI / 180;
+    const Hx = state.H_mag * Math.cos(rad);
+    const Hy = state.H_mag * Math.sin(rad);
+
+    // r vektörü (dipol kaynağından proba)
+    const rx = state.probe.x - ORIGIN.x;
+    const ry = state.probe.y - ORIGIN.y;
+    const rmag = Math.hypot(rx, ry);
+    const rmag_safe = Math.max(rmag, R_MIN);
+
+    // cos θ = (H · r̂) / |H|
+    let cosTheta = 1.0;
+    if (rmag > 0.1 && state.H_mag > 0.001) {
+      cosTheta = (Hx * rx + Hy * ry) / (state.H_mag * rmag);
+    }
+    cosTheta = Math.max(-1, Math.min(1, cosTheta));
+    const thetaDeg = Math.acos(cosTheta) * 180 / Math.PI;
+
+    // Voltaj
+    // Sonlu dipol modu için kutup pozisyonlarını ORIGIN ve dipol yönünden hesapla
+    const halfLen = 0.5 * state.H_mag * ARROW_SCALE;
+    const cosR_ = Math.cos(rad), sinR_ = Math.sin(rad);
+    const posPx = ORIGIN.x + halfLen * cosR_;
+    const posPy = ORIGIN.y + halfLen * sinR_;
+    const negPx = ORIGIN.x - halfLen * cosR_;
+    const negPy = ORIGIN.y - halfLen * sinR_;
+    const rPos = Math.max(Math.hypot(state.probe.x - posPx, state.probe.y - posPy), R_MIN);
+    const rNeg = Math.max(Math.hypot(state.probe.x - negPx, state.probe.y - negPy), R_MIN);
+    // Sonlu dipol kalibrasyon sabiti: H_mag=1, probe (440,230), kutuplar (170,230)/(270,230)
+    // → 1/r₊ − 1/r₋ ≈ 0.00218; V_target = 1.0 mV → K_FINITE = 459
+    const K_FINITE = 460;
+
+    let V;
+    if (state.mode === 'dir') {
+      V = state.H_mag * cosTheta;
+    } else if (state.mode === 'dist') {
+      // Yön + uzaklık: 2D dipol formülü V = (H · r̂) · (r_ref / r)
+      // Eş-potansiyel halkalarının (teğet çemberler) çıkardığı matematikle birebir tutarlı.
+      const scale = R_REF / rmag_safe;
+      V = state.H_mag * cosTheta * scale;
+    } else {
+      // Sonlu dipol: V = k · q · (1/r₊ − 1/r₋), iki nokta yükten yayılan gerçek potansiyel
+      V = K_FINITE * (1 / rPos - 1 / rNeg);
+    }
+
+    // r vektörü ve dipol ucundan probaya uzanan dashed çizgi
+    rVec.setAttribute('x2', state.probe.x.toFixed(1));
+    rVec.setAttribute('y2', state.probe.y.toFixed(1));
+
+    // Açı yayı (H ve r arasında, ORIGIN'den küçük bir arc)
+    drawAngleArc(rad, Math.atan2(ry, rx));
+
+    // Voltmetre okuması
+    const sign = V >= 0 ? '+' : '−';
+    vReadout.textContent = sign + Math.abs(V).toFixed(2);
+    vReadout.style.color = V >= 0 ? 'var(--pos)' : 'var(--neg)';
+    if (Math.abs(V) < 0.01) {
+      vSub.textContent = 'prob dipole dik konumda';
+    } else if (V >= 0) {
+      vSub.textContent = 'prob dipolün + tarafında';
+    } else {
+      vSub.textContent = 'prob dipolün − tarafında';
+    }
+
+    // Probun yanındaki canlı V etiketi
+    probeVLabel.setAttribute('x', (state.probe.x + 15).toFixed(1));
+    probeVLabel.setAttribute('y', (state.probe.y + 4).toFixed(1));
+    probeVLabel.textContent = sign + Math.abs(V).toFixed(2) + ' mV';
+    probeVLabel.classList.remove('pos', 'neg', 'zero');
+    if (Math.abs(V) < 0.01) probeVLabel.classList.add('zero');
+    else if (V >= 0) probeVLabel.classList.add('pos');
+    else probeVLabel.classList.add('neg');
+
+    // Dipol bilgi
+    hmagEl.textContent = state.H_mag.toFixed(2);
+    hangEl.textContent = (state.H_ang_deg >= 0 ? '+' : '') + state.H_ang_deg + '°';
+
+    // Prob bilgi
+    rmagEl.textContent = rmag.toFixed(0) + ' px';
+    rangEl.textContent = thetaDeg.toFixed(0) + '°';
+    costhEl.textContent = (cosTheta >= 0 ? '+' : '−') + Math.abs(cosTheta).toFixed(3);
+
+    // Formül kartı — moda göre iki ayrı kart göster/gizle
+    const cardIdeal = document.getElementById('formula-card-ideal');
+    const cardFinite = document.getElementById('formula-card-finite');
+    if (state.mode === 'finite') {
+      cardIdeal.style.display = 'none';
+      cardFinite.style.display = '';
+      // Finite kart içeriği
+      document.getElementById('f-rpos').textContent = rPos.toFixed(0) + ' px';
+      document.getElementById('f-rneg').textContent = rNeg.toFixed(0) + ' px';
+      const dinv = (1 / rPos - 1 / rNeg);
+      document.getElementById('f-dinvr').textContent = (dinv >= 0 ? '+' : '−') + Math.abs(dinv).toFixed(5);
+      document.getElementById('f-vfin').textContent = sign + Math.abs(V).toFixed(2) + ' mV';
+    } else {
+      cardIdeal.style.display = '';
+      cardFinite.style.display = 'none';
+      if (state.mode === 'dir') {
+        formulaHead.textContent = 'V = H · r̂ = |H| · cos θ';
+        fRline.style.display = 'none';
+      } else {
+        formulaHead.textContent = 'V = (H · r̂) · (r_ref / |r|)';
+        fRline.style.display = '';
+        fR.textContent = (R_REF / rmag_safe).toFixed(3);
+      }
+      fH.textContent = state.H_mag.toFixed(2);
+      fCos.textContent = (cosTheta >= 0 ? '+' : '−') + Math.abs(cosTheta).toFixed(3);
+      fV.textContent = sign + Math.abs(V).toFixed(2) + ' mV';
+    }
+  }
+
+  // ============================================================
+  // Açı yayı (H ve r arasındaki açı, ORIGIN'de küçük arc)
+  // ============================================================
+  function drawAngleArc(hRad, rRad) {
+    const arcR = 28;
+    // H ve r yönleri arasındaki en kısa kavis
+    let dTheta = rRad - hRad;
+    // Normalize to (-π, π]
+    while (dTheta > Math.PI) dTheta -= 2 * Math.PI;
+    while (dTheta <= -Math.PI) dTheta += 2 * Math.PI;
+    const sweepFlag = dTheta > 0 ? 1 : 0;
+    const largeArc = 0;  // küçük açı
+    const x1 = ORIGIN.x + arcR * Math.cos(hRad);
+    const y1 = ORIGIN.y + arcR * Math.sin(hRad);
+    const x2 = ORIGIN.x + arcR * Math.cos(rRad);
+    const y2 = ORIGIN.y + arcR * Math.sin(rRad);
+    angleArc.setAttribute('d',
+      `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${arcR} ${arcR} 0 ${largeArc} ${sweepFlag} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+    // Etiket konumu (yayın ortasında, biraz dışarı)
+    const midAng = hRad + dTheta / 2;
+    const labelR = arcR + 12;
+    const absDeg = Math.abs(dTheta * 180 / Math.PI);
+    if (absDeg < 8) {
+      angleLabel.textContent = '';
+      angleArc.style.opacity = '0';
+    } else {
+      angleArc.style.opacity = '0.7';
+      angleLabel.setAttribute('x', (ORIGIN.x + labelR * Math.cos(midAng)).toFixed(1));
+      angleLabel.setAttribute('y', (ORIGIN.y + labelR * Math.sin(midAng) + 4).toFixed(1));
+      angleLabel.textContent = 'θ';
+    }
+  }
+
+  // ============================================================
+  // Prob sürükleme
+  // ============================================================
+  let dragging = false;
+
+  function svgPoint(evt) {
+    const pt = svg.createSVGPoint();
+    pt.x = evt.clientX;
+    pt.y = evt.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+
+  probeEl.addEventListener('pointerdown', e => {
+    dragging = true;
+    probeEl.classList.add('dragging');
+    probeEl.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  probeEl.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const p = svgPoint(e);
+    // Constrain to viewbox (with some margin)
+    state.probe.x = Math.max(20, Math.min(580, p.x));
+    state.probe.y = Math.max(20, Math.min(440, p.y));
+    probeEl.setAttribute('cx', state.probe.x.toFixed(1));
+    probeEl.setAttribute('cy', state.probe.y.toFixed(1));
+    probeLabel.setAttribute('x', state.probe.x.toFixed(1));
+    probeLabel.setAttribute('y', (state.probe.y - 22).toFixed(1));
+    update();
+  });
+  probeEl.addEventListener('pointerup', e => {
+    dragging = false;
+    probeEl.classList.remove('dragging');
+    probeEl.releasePointerCapture(e.pointerId);
+  });
+
+  function setProbe(x, y) {
+    state.probe.x = x;
+    state.probe.y = y;
+    probeEl.setAttribute('cx', x.toFixed(1));
+    probeEl.setAttribute('cy', y.toFixed(1));
+    probeLabel.setAttribute('x', x.toFixed(1));
+    probeLabel.setAttribute('y', (y - 22).toFixed(1));
+    update();
+  }
+
+  // ============================================================
+  // Slider kontrolleri
+  // ============================================================
+  magSlider.addEventListener('input', e => {
+    state.H_mag = parseFloat(e.target.value);
+    magVal.textContent = state.H_mag.toFixed(2);
+    updateDipole();
+    drawEquipotentials();
+    update();
+  });
+  angSlider.addEventListener('input', e => {
+    state.H_ang_deg = parseInt(e.target.value, 10);
+    angVal.textContent = (state.H_ang_deg >= 0 ? '+' : '') + state.H_ang_deg + '°';
+    updateDipole();
+    drawEquipotentials();
+    update();
+  });
+
+  // ============================================================
+  // Mode toggle (formül)
+  // ============================================================
+  document.querySelectorAll('#seg-mode button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#seg-mode button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.mode = btn.dataset.mode;
+      drawEquipotentials();  // Eş-potansiyel geometrisi moda bağlı (çember vs ışın)
+      update();
+    });
+  });
+
+  // ============================================================
+  // Equipotential toggle
+  // ============================================================
+  $('show-eq').addEventListener('change', e => {
+    state.showEq = e.target.checked;
+    drawEquipotentials();
+  });
+
+  // ============================================================
+  // Preset prob konumları
+  // ============================================================
+  document.querySelectorAll('button.preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const preset = btn.dataset.preset;
+      const dist = 220;
+      const rad = state.H_ang_deg * Math.PI / 180;
+      let dx, dy;
+      if (preset === 'along') {
+        dx = dist * Math.cos(rad);
+        dy = dist * Math.sin(rad);
+      } else if (preset === 'opp') {
+        dx = -dist * Math.cos(rad);
+        dy = -dist * Math.sin(rad);
+      } else if (preset === 'perp') {
+        dx = dist * Math.cos(rad + Math.PI / 2);
+        dy = dist * Math.sin(rad + Math.PI / 2);
+      } else { // reset
+        setProbe(PROBE_DEFAULT.x, PROBE_DEFAULT.y);
+        return;
+      }
+      setProbe(ORIGIN.x + dx, ORIGIN.y + dy);
+    });
+  });
+
+  // ============================================================
+  // Başlangıç
+  // ============================================================
+  updateDipole();
+  drawEquipotentials();
+  update();
+})();
+</script>
+</body>
+</html>

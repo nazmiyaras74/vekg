@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="fonts/fonts.css">
+<title>Modül 3 — Einthoven Üçgeni (anlık) — v1</title>
+<style>
+:root {
+  --bg: #FAF8F3;
+  --surface: #FFFFFF;
+  --border: #E8E3D7;
+  --border-strong: #C8C0A8;
+  --text-primary: #2C2C2A;
+  --text-secondary: #6B6B65;
+  --text-muted: #9A9A92;
+  --accent: #6B2C1A;
+  --accent-light: #C97052;
+  --accent-bg: #FAECE7;
+  --total: #2E2C6B;
+  --grid: #F0EBE0;
+  --body-line: #BAB2A0;
+  --body-fill: #F5F0E4;
+  --lead-I: #99761A;     /* warm gold */
+  --lead-II: #B25634;    /* terracotta */
+  --lead-III: #5D6B3F;   /* muted olive */
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 24px;
+  min-height: 100vh;
+}
+.app { max-width: 1100px; margin: 0 auto; }
+
+header {
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+header h1 {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+}
+header h1 .sub {
+  font-style: italic;
+  color: var(--text-muted);
+  font-size: 18px;
+  font-weight: 400;
+}
+header p.intro {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  max-width: 820px;
+}
+header p.intro em { color: var(--accent); font-style: italic; font-weight: 500; }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.main-viz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px;
+}
+.main-viz svg { display: block; width: 100%; height: auto; }
+.viz-cap {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 6px;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lead-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--lc, var(--accent));
+  border-radius: 3px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.lead-card .lbl {
+  font-family: 'Spectral', serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--lc, var(--accent));
+  min-width: 56px;
+}
+.lead-card .val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 18px;
+  font-weight: 500;
+  font-feature-settings: "tnum";
+  color: var(--text-primary);
+  flex: 1;
+  text-align: right;
+}
+.lead-card .unit {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.einthoven-card {
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-light);
+  border-radius: 3px;
+  padding: 12px 14px;
+}
+.einthoven-card .title {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--accent);
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.einthoven-card .formula {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  font-feature-settings: "tnum";
+  color: var(--text-primary);
+  text-align: center;
+  padding: 4px 0;
+}
+.einthoven-card .check {
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--accent);
+  margin-top: 2px;
+}
+.dipole-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+.dipole-card .title {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 12.5px;
+  color: var(--total);
+  margin-bottom: 4px;
+}
+.dipole-card .row {
+  font-family: 'IBM Plex Mono', monospace;
+  font-feature-settings: "tnum";
+  font-size: 12.5px;
+  color: var(--text-primary);
+  display: flex;
+  justify-content: space-between;
+}
+.dipole-card .row .k { color: var(--text-muted); }
+
+.mode-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px;
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.mode-btn {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 7px 18px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.mode-btn.active {
+  background: var(--accent);
+  color: white;
+  font-weight: 500;
+}
+.mode-btn:not(.active):hover {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.controls-pane {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+}
+.controls-pane.hidden { display: none; }
+.controls-pane .help {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-style: italic;
+  font-family: 'Spectral', serif;
+  margin-bottom: 10px;
+}
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.slider-row:last-child { margin-bottom: 0; }
+.slider-row label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  min-width: 60px;
+  font-family: 'Spectral', serif;
+  font-style: italic;
+}
+.slider-row input[type=range] {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  outline: none;
+}
+.slider-row input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.slider-row input[type=range]::-moz-range-thumb {
+  width: 14px; height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+.slider-row .val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  min-width: 56px;
+  text-align: right;
+  font-feature-settings: "tnum";
+}
+
+.cycle-controls .row1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+button.primary {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 7px 18px;
+  background: var(--accent);
+  color: white;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  cursor: pointer;
+  min-width: 96px;
+}
+button.primary:hover { background: var(--accent-light); border-color: var(--accent-light); }
+button.secondary {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 7px 14px;
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  cursor: pointer;
+}
+button.secondary:hover { background: var(--accent-bg); border-color: var(--accent-light); }
+.time-display {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--text-secondary);
+  min-width: 108px;
+  font-feature-settings: "tnum";
+}
+.cycle-controls .row1 .speed-label {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  color: var(--text-muted);
+  font-size: 12px;
+  margin-left: 4px;
+}
+input[type=range].speed-slider {
+  flex: 0 0 72px !important;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  outline: none;
+}
+input[type=range].speed-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px; height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+}
+input[type=range].speed-slider::-moz-range-thumb {
+  width: 14px; height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+.cycle-controls .row1 .speed-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 500;
+  min-width: 38px;
+}
+.stage-box {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 8px;
+  padding: 6px 12px;
+  background: var(--accent-bg);
+  border-left: 3px solid var(--accent-light);
+  border-radius: 2px;
+}
+.stage-box strong {
+  color: var(--accent);
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-weight: 500;
+}
+
+footer {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  font-family: 'Spectral', serif;
+  font-style: italic;
+}
+
+/* SVG element styles */
+.electrode {
+  fill: var(--surface);
+  stroke: var(--text-primary);
+  stroke-width: 1.5;
+}
+.electrode-label {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  fill: var(--text-primary);
+}
+.lead-line {
+  stroke-width: 2;
+  fill: none;
+  stroke-linecap: round;
+}
+.lead-label {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 15px;
+  font-weight: 500;
+}
+.proj-perpendicular {
+  stroke-dasharray: 3 3;
+  stroke-width: 1;
+  fill: none;
+  opacity: 0.55;
+}
+.proj-segment {
+  stroke-width: 5;
+  stroke-linecap: round;
+  fill: none;
+  opacity: 0.85;
+}
+.drag-handle {
+  fill: var(--total);
+  cursor: grab;
+}
+.drag-handle:active, .drag-handle.dragging { cursor: grabbing; }
+.drag-hint {
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 11px;
+  fill: var(--text-muted);
+  pointer-events: none;
+}
+
+/* ===== Telefon / dar ekran (≤760 px) ===== */
+@media (max-width: 760px) {
+  body { padding-left: 10px !important; padding-right: 10px !important; }
+  .controls, .playback { flex-wrap: wrap; gap: 8px 10px; }
+  .controls input[type=range]:not(.speed-slider), .playback .time-slider { flex: 1 1 100%; order: 5; }
+  .phase-indicator { flex-basis: 100%; }
+  table { display: block; overflow-x: auto; max-width: 100%; }
+  svg { max-width: 100%; height: auto; }
+
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <h1>Modül 3 <span class="sub">— Einthoven Üçgeni (anlık)</span></h1>
+  <p class="intro">
+    Üç derivasyon, kalbin etrafına yerleştirilmiş elektrodlar arasındaki gerçek hatlardır.
+    Her bir derivasyonun anlık voltajı, kalp dipol vektörünün <em>o hatta dik izdüşümü</em>'dür:
+    V<sub>derivasyon</sub> = H · l̂<sub>derivasyon</sub>.
+    Dipolü değiştirip üç derivasyonun nasıl tepki verdiğini gözlemleyin.
+  </p>
+</header>
+
+<div class="layout">
+  <div class="main-viz">
+    <svg id="ein" viewBox="0 0 600 620" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="dipole-tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- ============================================ -->
+      <!-- Beden figürü (line-art, slayt 16 stilinde) -->
+      <!-- ============================================ -->
+      <g class="body-figure" stroke="#BAB2A0" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Baş -->
+        <ellipse cx="300" cy="68" rx="26" ry="32" stroke-width="1.4"/>
+        <!-- Boyun (iki paralel hafif eğri) -->
+        <path d="M 285 98 Q 283 113 286 128" stroke-width="1.4"/>
+        <path d="M 315 98 Q 317 113 314 128" stroke-width="1.4"/>
+        <!-- Omuz hatları (boyundan dışarı eğri) -->
+        <path d="M 286 128 Q 245 132 220 158 L 213 175" stroke-width="1.4"/>
+        <path d="M 314 128 Q 355 132 380 158 L 387 175" stroke-width="1.4"/>
+        <!-- Gövde yan hatları (omuzdan kalçaya) -->
+        <path d="M 213 175 Q 205 240 215 320 L 250 415" stroke-width="1.4"/>
+        <path d="M 387 175 Q 395 240 385 320 L 350 415" stroke-width="1.4"/>
+        <!-- Kalça çizgisi -->
+        <path d="M 250 415 Q 270 422 300 422 Q 330 422 350 415" stroke-width="1.4"/>
+        <!-- Kollar (omuzdan bileğe, yana hafif açılmış) -->
+        <path d="M 213 175 Q 175 250 168 330 L 175 410" stroke-width="2.5"/>
+        <path d="M 387 175 Q 425 250 432 330 L 425 410" stroke-width="2.5"/>
+        <!-- Bacaklar: iç kenarlar yukarıda yakın, aşağıda hafif açık -->
+        <path d="M 290 422 Q 287 500 280 590" stroke-width="2.5"/>
+        <path d="M 310 422 Q 313 500 320 590" stroke-width="2.5"/>
+        <!-- Bacak dış kenarları -->
+        <path d="M 252 415 Q 255 500 260 590" stroke-width="1.4"/>
+        <path d="M 348 415 Q 345 500 340 590" stroke-width="1.4"/>
+      </g>
+
+      <!-- ============================================ -->
+      <!-- Anatomik detay (kostalar, sternum, klavikula, kalp) -->
+      <!-- Einthoven üçgeninin altında render edilir; öğrenci dikkati üçgende kalır -->
+      <!-- ============================================ -->
+      <g class="anatomic-detail">
+        <!-- Klavikulalar (omuzdan sternum üst köşesine kavisli) -->
+        <path d="M 213 175 Q 250 168, 290 166" stroke="#A89F8E" stroke-width="1.3" fill="none" opacity="0.42"/>
+        <path d="M 387 175 Q 350 168, 310 166" stroke="#A89F8E" stroke-width="1.3" fill="none" opacity="0.42"/>
+
+        <!-- Sternum (manubrium + corpus orta hattı) -->
+        <line x1="300" y1="166" x2="300" y2="282" stroke="#A89F8E" stroke-width="1.3" opacity="0.42"/>
+        <!-- Sternal angle (manubrium-corpus birleşim noktası, 2. interkostal seviye) -->
+        <line x1="292" y1="200" x2="308" y2="200" stroke="#A89F8E" stroke-width="0.7" opacity="0.35"/>
+
+        <!-- Kostalar (5 çift, sternumdan yana kavisli, anatomik eğim ~30° aşağı-yan) -->
+        <g stroke="#A89F8E" stroke-width="0.75" fill="none" opacity="0.32">
+          <!-- 2. kostal seviye -->
+          <path d="M 300 178 Q 280 188 252 205 Q 232 220 217 240"/>
+          <path d="M 300 178 Q 320 188 348 205 Q 368 220 383 240"/>
+          <!-- 3. kostal seviye -->
+          <path d="M 300 200 Q 280 215 252 232 Q 232 247 215 267"/>
+          <path d="M 300 200 Q 320 215 348 232 Q 368 247 385 267"/>
+          <!-- 4. kostal seviye -->
+          <path d="M 300 222 Q 280 240 252 257 Q 232 272 213 292"/>
+          <path d="M 300 222 Q 320 240 348 257 Q 368 272 387 292"/>
+          <!-- 5. kostal seviye -->
+          <path d="M 300 244 Q 280 265 252 282 Q 232 297 213 317"/>
+          <path d="M 300 244 Q 320 265 348 282 Q 368 297 387 317"/>
+          <!-- 6. kostal seviye -->
+          <path d="M 300 266 Q 280 290 255 308 Q 235 320 218 338"/>
+          <path d="M 300 266 Q 320 290 345 308 Q 365 320 382 338"/>
+        </g>
+
+        <!-- Kalp (anatomik konumda: sternumun arkasında, hafif sola ve aşağı eğilimli) -->
+        <!-- Sağ atrium üstte sağda, sol ventrikül ana kütle aşağı-sola -->
+        <g class="anatomic-heart">
+          <path d="M 287 215
+                   C 264 218, 254 248, 268 285
+                   C 278 308, 293 322, 298 335
+                   C 308 322, 322 305, 330 282
+                   C 340 248, 318 218, 305 215
+                   L 296 220 Z"
+                fill="#FBEBE3" stroke="#993C1D" stroke-width="0.9" opacity="0.55"/>
+          <!-- Sol ventrikül ana kütlesinin işareti (apekse doğru hafif yön çizgisi) -->
+          <line x1="290" y1="240" x2="304" y2="318" stroke="#993C1D" stroke-width="0.6" opacity="0.4" stroke-dasharray="2 3"/>
+        </g>
+      </g>
+
+      <!-- ============================================ -->
+      <!-- Einthoven Üçgeni (eşkenar, kenar = 290) -->
+      <!-- Köşeler: RA(155,221) LA(445,221) LL(300,472) -->
+      <!-- Centroid (kalp): (300, 305) -->
+      <!-- ============================================ -->
+      <line id="leadI-line" class="lead-line"
+            x1="155" y1="221" x2="445" y2="221"
+            stroke="var(--lead-I)"/>
+      <line id="leadII-line" class="lead-line"
+            x1="155" y1="221" x2="300" y2="472"
+            stroke="var(--lead-II)"/>
+      <line id="leadIII-line" class="lead-line"
+            x1="445" y1="221" x2="300" y2="472"
+            stroke="var(--lead-III)"/>
+
+      <!-- ============================================ -->
+      <!-- Lead etiketleri (kenarların yanında, üçgen dışında) -->
+      <!-- ============================================ -->
+      <text x="300" y="209" text-anchor="middle" class="lead-label" fill="var(--lead-I)">Lead I</text>
+      <text x="183" y="348" text-anchor="middle" class="lead-label" fill="var(--lead-II)"
+            transform="rotate(60 183 348)">Lead II</text>
+      <text x="417" y="348" text-anchor="middle" class="lead-label" fill="var(--lead-III)"
+            transform="rotate(-60 417 348)">Lead III</text>
+
+      <!-- ============================================ -->
+      <!-- Pozitif yön işaretçileri (her hattın + ucunda) -->
+      <!-- Lead I+: LA tarafında. Lead II+: LL tarafında. Lead III+: LL tarafında. -->
+      <!-- ============================================ -->
+      <g font-family="IBM Plex Mono, monospace" font-size="12" font-weight="500">
+        <text x="453" y="217" fill="var(--lead-I)">+</text>
+        <text x="287" y="481" fill="var(--lead-II)" text-anchor="end">+</text>
+        <text x="313" y="481" fill="var(--lead-III)">+</text>
+      </g>
+
+      <!-- ============================================ -->
+      <!-- Lokal "0 V" referansları (her kenarın orta noktası) -->
+      <!-- ============================================ -->
+      <g>
+        <circle id="ref-I"   cx="300"   cy="221"   r="2.5" fill="var(--lead-I)"   opacity="0.5"/>
+        <circle id="ref-II"  cx="227.5" cy="346.5" r="2.5" fill="var(--lead-II)"  opacity="0.5"/>
+        <circle id="ref-III" cx="372.5" cy="346.5" r="2.5" fill="var(--lead-III)" opacity="0.5"/>
+      </g>
+
+      <!-- ============================================ -->
+      <!-- İzdüşüm segmentleri (kenarın üzerinde, refden tip izdüşümüne) -->
+      <!-- ============================================ -->
+      <line id="proj-I"   class="proj-segment" stroke="var(--lead-I)"   x1="300"   y1="221"   x2="300"   y2="221"/>
+      <line id="proj-II"  class="proj-segment" stroke="var(--lead-II)"  x1="227.5" y1="346.5" x2="227.5" y2="346.5"/>
+      <line id="proj-III" class="proj-segment" stroke="var(--lead-III)" x1="372.5" y1="346.5" x2="372.5" y2="346.5"/>
+
+      <!-- ============================================ -->
+      <!-- Dik izdüşüm çizgileri (dipol tipinden kenara) -->
+      <!-- ============================================ -->
+      <line id="perp-I"   class="proj-perpendicular" stroke="var(--lead-I)"   x1="300" y1="305" x2="300"   y2="221"/>
+      <line id="perp-II"  class="proj-perpendicular" stroke="var(--lead-II)"  x1="300" y1="305" x2="227.5" y2="346.5"/>
+      <line id="perp-III" class="proj-perpendicular" stroke="var(--lead-III)" x1="300" y1="305" x2="372.5" y2="346.5"/>
+
+      <!-- ============================================ -->
+      <!-- Elektrodlar (üçgenin köşelerinde) -->
+      <!-- ============================================ -->
+      <circle class="electrode" cx="155" cy="221" r="9"/>
+      <text class="electrode-label" x="135" y="217" text-anchor="end">RA</text>
+      <circle class="electrode" cx="445" cy="221" r="9"/>
+      <text class="electrode-label" x="465" y="217" text-anchor="start">LA</text>
+      <circle class="electrode" cx="300" cy="472" r="9"/>
+      <text class="electrode-label" x="300" y="503" text-anchor="middle">LL</text>
+
+      <!-- ============================================ -->
+      <!-- Kalp (üçgen ağırlık merkezinde) -->
+      <!-- ============================================ -->
+      <g id="heart-grp" transform="translate(300 305)">
+        <path d="M 0,-3 C -4,-9 -12,-5 -12,2 C -12,9 -6,13 0,17 C 6,13 12,9 12,2 C 12,-5 4,-9 0,-3 Z"
+              fill="#F5C4B3" stroke="var(--accent)" stroke-width="1.2"/>
+      </g>
+
+      <!-- ============================================ -->
+      <!-- Dipol vektörü (kalp merkezinden) -->
+      <!-- ============================================ -->
+      <line id="dipole" x1="300" y1="305" x2="300" y2="305"
+            stroke="var(--total)" stroke-width="3" stroke-linecap="round"
+            marker-end="url(#dipole-tip)"/>
+
+      <!-- ============================================ -->
+      <!-- Sürükleme tutamacı (manuel modda) -->
+      <!-- ============================================ -->
+      <circle id="dragHandle" class="drag-handle" cx="300" cy="305" r="7"/>
+      <text id="dragHint" class="drag-hint" x="300" y="291" text-anchor="middle">sürükle</text>
+
+    </svg>
+    <div class="viz-cap">Kalp dipolü → her kenara dik izdüşüm → derivasyon voltajı</div>
+  </div>
+
+  <div class="side">
+    <div class="lead-card" style="--lc: var(--lead-I)">
+      <span class="lbl">Lead I</span>
+      <span class="val" id="vI">+0.00</span>
+      <span class="unit">birim</span>
+    </div>
+    <div class="lead-card" style="--lc: var(--lead-II)">
+      <span class="lbl">Lead II</span>
+      <span class="val" id="vII">+0.00</span>
+      <span class="unit">birim</span>
+    </div>
+    <div class="lead-card" style="--lc: var(--lead-III)">
+      <span class="lbl">Lead III</span>
+      <span class="val" id="vIII">+0.00</span>
+      <span class="unit">birim</span>
+    </div>
+    <div class="einthoven-card">
+      <div class="title">Einthoven Yasası</div>
+      <div class="formula">
+        V<sub>I</sub> + V<sub>III</sub> = V<sub>II</sub>
+      </div>
+      <div class="formula" id="einthoven-eq">
+        0.00 + 0.00 = 0.00
+      </div>
+      <div class="check" id="einthoven-chk">✓ kalıntı: 0.000</div>
+    </div>
+    <div class="dipole-card">
+      <div class="title">Dipol vektörü H</div>
+      <div class="row"><span class="k">|H|</span><span id="hmag">0.00</span></div>
+      <div class="row"><span class="k">α</span><span id="hang">—</span></div>
+      <div class="row"><span class="k">H<sub>x</sub></span><span id="hx">+0.00</span></div>
+      <div class="row"><span class="k">H<sub>y</sub></span><span id="hy">+0.00</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="mode-bar">
+  <button class="mode-btn active" data-mode="manual">Manuel dipol</button>
+  <button class="mode-btn" data-mode="cycle">Kardiyak döngü</button>
+</div>
+
+<div class="controls-pane" id="manual-pane">
+  <p class="help">Dipol vektörünün ucundaki tutamacı sürükleyin — veya genlik ve açıyı doğrudan girin.</p>
+  <div class="slider-row">
+    <label>Genlik</label>
+    <input type="range" id="magSlider" min="0" max="1.5" step="0.01" value="0.8"/>
+    <span class="val" id="magVal">0.80</span>
+  </div>
+  <div class="slider-row">
+    <label>Açı</label>
+    <input type="range" id="angSlider" min="-180" max="180" step="1" value="60"/>
+    <span class="val" id="angVal">+60°</span>
+  </div>
+</div>
+
+<div class="controls-pane hidden" id="cycle-pane">
+  <p class="help">Gerçek bir EKG döngüsü (v4 motoru). Dipol vektörünün zaman içindeki hareketini ve üç derivasyonun nasıl değiştiğini izleyin.</p>
+  <div class="cycle-controls">
+    <div class="row1">
+      <button class="primary" id="play">▶ Oynat</button>
+      <button class="secondary" id="reset">↺ Sıfırla</button>
+      <input type="range" id="timeSlider" min="0" max="800" step="1" value="0" style="flex:1"/>
+      <span class="time-display">t = <span id="timeVal">0</span> ms</span>
+      <span class="speed-label">Hız</span>
+      <input type="range" class="speed-slider" id="speedSlider" min="0.1" max="1" step="0.1" value="0.5"/>
+      <span class="speed-val"><span id="speedVal">0.50</span>×</span>
+    </div>
+    <div class="stage-box">Faz: <strong id="stage">Diastol (TP segmenti)</strong></div>
+  </div>
+</div>
+
+<footer>
+  Akdeniz Üniversitesi Tıp Fakültesi · EKG Temelleri ve Einthoven Üçgeni · Modül 3 mockup v1
+</footer>
+
+</div>
+
+<script>
+(function() {
+  // ============================================================
+  // Geometri — eşkenar Einthoven üçgeni
+  // Kenar uzunluğu = 290, centroid = (300, 305)
+  // ============================================================
+  const RA = { x: 155, y: 221 };
+  const LA = { x: 445, y: 221 };
+  const LL = { x: 300, y: 472 };
+  const HEART = { x: 300, y: 305 };  // centroid
+
+  // ============================================================
+  // Her lead için geometri: birim vektör + kalbin kenara dik izdüşümü
+  // ============================================================
+  function leadGeom(A, B) {
+    const dx = B.x - A.x, dy = B.y - A.y;
+    const len = Math.hypot(dx, dy);
+    const ux = dx / len, uy = dy / len;
+    const t = ((HEART.x - A.x) * ux + (HEART.y - A.y) * uy);
+    const foot = { x: A.x + t * ux, y: A.y + t * uy };
+    return { A, B, len, ux, uy, foot };
+  }
+  const gI   = leadGeom(RA, LA);
+  const gII  = leadGeom(RA, LL);
+  const gIII = leadGeom(LA, LL);
+  // gI:   ux=+1.000, uy=0.000
+  // gII:  ux=+0.500, uy=0.866
+  // gIII: ux=-0.500, uy=0.866
+  // → l̂_I + l̂_III = l̂_II → Einthoven yasası geometriden direkt gelir
+
+  // ============================================================
+  // v4 motoru: kardiyak döngü için bölgesel kaynak modeli
+  // ============================================================
+  const regions = [
+    { id:'RA',  t0:5,   tau:120, dir:75,   w:0.165 },
+    { id:'LA',  t0:35,  tau:110, dir:95,   w:0.137 },
+    { id:'S',   t0:195, tau:25,  dir:-130, w:0.20 },
+    { id:'RV',  t0:200, tau:45,  dir:95,   w:0.45 },
+    { id:'LVA', t0:210, tau:45,  dir:65,   w:0.85 },
+    { id:'LVM', t0:225, tau:45,  dir:20,   w:0.55 },
+    { id:'LVB', t0:245, tau:42,  dir:-30,  w:0.40 },
+    { id:'LVP', t0:265, tau:35,  dir:-80,  w:0.20 },
+    { id:'T1',  t0:380, tau:220, dir:75,   w:0.185 },
+    { id:'T2',  t0:415, tau:200, dir:50,   w:0.165 }
+  ];
+  const CYCLE = 800;
+
+  function env(t, t0, tau) {
+    if (t < t0 || t > t0 + tau) return 0;
+    return Math.sin(Math.PI * (t - t0) / tau) ** 2;
+  }
+  function dipoleAt(t) {
+    let hx = 0, hy = 0;
+    for (const r of regions) {
+      const g = env(t, r.t0, r.tau);
+      const rad = r.dir * Math.PI / 180;
+      hx += r.w * Math.cos(rad) * g;
+      hy += r.w * Math.sin(rad) * g;
+    }
+    return { hx, hy };
+  }
+  function stage(t) {
+    if (t < 5)   return 'Diastol (TP segmenti)';
+    if (t < 105) return 'P dalgası — atriyal depolarizasyon';
+    if (t < 195) return 'PR segmenti — AV nod gecikmesi';
+    if (t < 220) return 'Q dalgası — septum depolarizasyonu';
+    if (t < 260) return 'R dalgası — LV apeks + mid';
+    if (t < 305) return 'S dalgası — bazal/posterior duvar';
+    if (t < 380) return 'ST segmenti';
+    if (t < 615) return 'T dalgası — ventriküler repolarizasyon';
+    return 'Diastol (TP segmenti)';
+  }
+
+  // ============================================================
+  // SCALE — dipol birimini piksele çevir
+  // ============================================================
+  const SCALE = 120;
+
+  // ============================================================
+  // DOM
+  // ============================================================
+  const $ = id => document.getElementById(id);
+  const svg = $('ein');
+  const dipoleEl = $('dipole');
+  const dragHandle = $('dragHandle');
+  const dragHint = $('dragHint');
+
+  // Dipol başlangıç noktasını HEART'a sabitle (her seferinde değişmesin diye init'te)
+  dipoleEl.setAttribute('x1', HEART.x);
+  dipoleEl.setAttribute('y1', HEART.y);
+
+  const projEls = {
+    I:   { seg: $('proj-I'),   perp: $('perp-I'),   ref: $('ref-I'),   g: gI },
+    II:  { seg: $('proj-II'),  perp: $('perp-II'),  ref: $('ref-II'),  g: gII },
+    III: { seg: $('proj-III'), perp: $('perp-III'), ref: $('ref-III'), g: gIII }
+  };
+  // Referans noktalarını hesaplanan foot'a güncelle
+  for (const k of ['I','II','III']) {
+    const p = projEls[k];
+    p.ref.setAttribute('cx', p.g.foot.x.toFixed(2));
+    p.ref.setAttribute('cy', p.g.foot.y.toFixed(2));
+  }
+
+  const vEls = { I: $('vI'), II: $('vII'), III: $('vIII') };
+  const einthovenEq = $('einthoven-eq');
+  const einthovenChk = $('einthoven-chk');
+  const hmagEl = $('hmag'), hangEl = $('hang'), hxEl = $('hx'), hyEl = $('hy');
+
+  const magSlider = $('magSlider'), magVal = $('magVal');
+  const angSlider = $('angSlider'), angVal = $('angVal');
+  const timeSlider = $('timeSlider'), timeVal = $('timeVal');
+  const stageEl = $('stage'), playBtn = $('play');
+
+  // ============================================================
+  // Durum
+  // ============================================================
+  let currentH = { hx: 0, hy: 0 };
+  let currentMode = 'manual';
+
+  // ============================================================
+  // Görsel güncelleme
+  // ============================================================
+  function updateVisual(hx, hy) {
+    currentH = { hx, hy };
+    const tipX = HEART.x + hx * SCALE;
+    const tipY = HEART.y + hy * SCALE;
+
+    // Dipol oku ve sürükleme tutamacı
+    dipoleEl.setAttribute('x2', tipX.toFixed(1));
+    dipoleEl.setAttribute('y2', tipY.toFixed(1));
+    dragHandle.setAttribute('cx', tipX.toFixed(1));
+    dragHandle.setAttribute('cy', tipY.toFixed(1));
+
+    // Sürükleme ipucu metni (sadece manuel modda ve dipol küçükken)
+    const mag = Math.hypot(hx, hy);
+    const showHint = (currentMode === 'manual') && (mag < 0.08);
+    dragHint.style.opacity = showHint ? '0.8' : '0';
+    if (!showHint && mag >= 0.08) {
+      dragHint.setAttribute('x', tipX.toFixed(1));
+      dragHint.setAttribute('y', (tipY - 14).toFixed(1));
+    } else {
+      dragHint.setAttribute('x', HEART.x);
+      dragHint.setAttribute('y', HEART.y - 14);
+    }
+
+    // Üç derivasyon: V = H · l̂
+    const V = {
+      I:   hx * gI.ux   + hy * gI.uy,
+      II:  hx * gII.ux  + hy * gII.uy,
+      III: hx * gIII.ux + hy * gIII.uy
+    };
+
+    // Voltaj okumalar
+    vEls.I.textContent   = (V.I >= 0 ? '+' : '') + V.I.toFixed(2);
+    vEls.II.textContent  = (V.II >= 0 ? '+' : '') + V.II.toFixed(2);
+    vEls.III.textContent = (V.III >= 0 ? '+' : '') + V.III.toFixed(2);
+
+    // Einthoven kontrolü
+    const sum = V.I + V.III;
+    einthovenEq.textContent =
+      `${V.I.toFixed(2)} + ${V.III.toFixed(2)} = ${sum.toFixed(2)}`;
+    const residual = Math.abs(V.II - sum);
+    einthovenChk.textContent = `✓ V_II = ${V.II.toFixed(2)}  ·  kalıntı: ${residual.toFixed(3)}`;
+
+    // İzdüşüm geometrisi: tip noktasını her kenara dik düşür
+    for (const k of ['I','II','III']) {
+      const p = projEls[k];
+      const A = p.g.A;
+      const t = ((tipX - A.x) * p.g.ux + (tipY - A.y) * p.g.uy);
+      const projX = A.x + t * p.g.ux;
+      const projY = A.y + t * p.g.uy;
+      // Dik çizgi: tip → izdüşüm
+      p.perp.setAttribute('x1', tipX.toFixed(1));
+      p.perp.setAttribute('y1', tipY.toFixed(1));
+      p.perp.setAttribute('x2', projX.toFixed(1));
+      p.perp.setAttribute('y2', projY.toFixed(1));
+      // Kenar üzerinde segment: foot (kalp merkezinin izdüşümü) → tip izdüşümü
+      p.seg.setAttribute('x1', p.g.foot.x.toFixed(1));
+      p.seg.setAttribute('y1', p.g.foot.y.toFixed(1));
+      p.seg.setAttribute('x2', projX.toFixed(1));
+      p.seg.setAttribute('y2', projY.toFixed(1));
+    }
+
+    // Dipol info
+    hmagEl.textContent = mag.toFixed(2);
+    hangEl.textContent = mag > 0.02
+      ? `${Math.round(Math.atan2(hy, hx) * 180 / Math.PI)}°` : '—';
+    hxEl.textContent = (hx >= 0 ? '+' : '') + hx.toFixed(2);
+    hyEl.textContent = (hy >= 0 ? '+' : '') + hy.toFixed(2);
+  }
+
+  // ============================================================
+  // Manuel mod: sürükleme + slider
+  // ============================================================
+  let dragging = false;
+
+  function svgPoint(evt) {
+    const pt = svg.createSVGPoint();
+    pt.x = evt.clientX;
+    pt.y = evt.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+
+  function setDipoleByTip(tipX, tipY) {
+    const hx = (tipX - HEART.x) / SCALE;
+    const hy = (tipY - HEART.y) / SCALE;
+    // Genlik sınırını aşma
+    const mag = Math.hypot(hx, hy);
+    const maxMag = parseFloat(magSlider.max);
+    let hxC = hx, hyC = hy;
+    if (mag > maxMag) {
+      hxC = hx * maxMag / mag;
+      hyC = hy * maxMag / mag;
+    }
+    updateVisual(hxC, hyC);
+    // Slider'ları senkronize et
+    const magC = Math.hypot(hxC, hyC);
+    const angC = Math.atan2(hyC, hxC) * 180 / Math.PI;
+    magSlider.value = magC.toFixed(2);
+    magVal.textContent = magC.toFixed(2);
+    angSlider.value = Math.round(angC);
+    angVal.textContent = (angC >= 0 ? '+' : '') + Math.round(angC) + '°';
+  }
+
+  dragHandle.addEventListener('pointerdown', e => {
+    if (currentMode !== 'manual') return;
+    dragging = true;
+    dragHandle.classList.add('dragging');
+    dragHandle.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  dragHandle.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const p = svgPoint(e);
+    setDipoleByTip(p.x, p.y);
+  });
+  dragHandle.addEventListener('pointerup', e => {
+    dragging = false;
+    dragHandle.classList.remove('dragging');
+    dragHandle.releasePointerCapture(e.pointerId);
+  });
+
+  function fromSliders() {
+    const mag = parseFloat(magSlider.value);
+    const ang = parseFloat(angSlider.value);
+    const rad = ang * Math.PI / 180;
+    magVal.textContent = mag.toFixed(2);
+    angVal.textContent = (ang >= 0 ? '+' : '') + ang + '°';
+    updateVisual(mag * Math.cos(rad), mag * Math.sin(rad));
+  }
+  magSlider.addEventListener('input', fromSliders);
+  angSlider.addEventListener('input', fromSliders);
+
+  // ============================================================
+  // Kardiyak döngü modu
+  // ============================================================
+  let cycT = 0, playing = false, lastTs = 0;
+
+  function updateCycle(t) {
+    cycT = t;
+    const { hx, hy } = dipoleAt(t);
+    updateVisual(hx, hy);
+    timeSlider.value = t;
+    timeVal.textContent = Math.round(t);
+    stageEl.textContent = stage(t);
+  }
+  timeSlider.addEventListener('input', e => {
+    if (currentMode !== 'cycle') return;
+    lastTs = 0;
+    updateCycle(parseFloat(e.target.value));
+  });
+  playBtn.addEventListener('click', () => {
+    if (currentMode !== 'cycle') return;
+    playing = !playing;
+    playBtn.textContent = playing ? '⏸ Durdur' : '▶ Oynat';
+    lastTs = 0;
+  });
+  $('reset').addEventListener('click', () => {
+    if (currentMode !== 'cycle') return;
+    cycT = 0; lastTs = 0; playing = false;
+    playBtn.textContent = '▶ Oynat';
+    updateCycle(0);
+  });
+
+  let cycSpeed = 0.5;
+  const cycSpeedSlider = document.getElementById('speedSlider');
+  cycSpeedSlider.addEventListener('input', e => {
+    cycSpeed = Number(e.target.value);
+    document.getElementById('speedVal').textContent = cycSpeed.toFixed(2);
+  });
+
+  function tick(ts) {
+    if (currentMode === 'cycle' && playing) {
+      if (lastTs) {
+        cycT += (ts - lastTs) * cycSpeed;
+        if (cycT > CYCLE) cycT -= CYCLE;
+        updateCycle(cycT);
+      }
+      lastTs = ts;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // ============================================================
+  // Mod geçişi
+  // ============================================================
+  function setMode(mode) {
+    currentMode = mode;
+    document.querySelectorAll('.mode-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === mode);
+    });
+    $('manual-pane').classList.toggle('hidden', mode !== 'manual');
+    $('cycle-pane').classList.toggle('hidden', mode !== 'cycle');
+    dragHandle.style.display = (mode === 'manual') ? '' : 'none';
+
+    if (mode === 'manual') {
+      // Mevcut dipolün magnitude/angle'ını sliderlara yansıt — dipol "zıplamasın"
+      const mag = Math.hypot(currentH.hx, currentH.hy);
+      const ang = Math.atan2(currentH.hy, currentH.hx) * 180 / Math.PI;
+      const maxMag = parseFloat(magSlider.max);
+      if (mag > 0.01) {
+        magSlider.value = Math.min(maxMag, mag).toFixed(2);
+        angSlider.value = Math.round(ang);
+      }
+      fromSliders();
+    } else {
+      playing = false;
+      playBtn.textContent = '▶ Oynat';
+      updateCycle(cycT);
+    }
+  }
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    b.addEventListener('click', () => setMode(b.dataset.mode));
+  });
+
+  // ============================================================
+  // Başlangıç
+  // ============================================================
+  setMode('manual');
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
