@@ -431,7 +431,7 @@ body {
 
 <div class="frame-top">
   <div class="brand">VEKG Pratiği <span class="sub">Vektörel EKG Simülatörü</span></div>
-  <div class="frame-step">Adım <b id="stepNum">1</b> / 4 · <span id="stepLabel">Hoş geldin</span></div>
+  <div class="frame-step">Adım <b id="stepNum">1</b> / 5 · <span id="stepLabel">Hoş geldin</span></div>
 </div>
 
 <div class="stage">
@@ -451,7 +451,7 @@ body {
     <p class="screen-sub">
       Sonraki 75–90 dakikada bir hasta seçeceksin ve onun EKG'sinin neden öyle göründüğünü
       yedi modülde adım adım keşfedeceksin. Dipol vektöründen başlayıp 12 derivasyona,
-      oradan da klinik bir hikâyeye varacaksın. Tüm yanıtların portföyüne işlenir; seansın sonunda PDF veya HTML olarak indirebilirsin.
+      oradan da klinik bir hikâyeye varacaksın. Başta ve sonda 10 soruluk kısa bir test var; notunu etkilemez. Tüm yanıtların portföyüne işlenir; seansın sonunda PDF veya HTML olarak indirebilirsin.
     </p>
 
     <div class="welcome-block">
@@ -512,8 +512,28 @@ body {
     </div>
   </section>
 
-  <!-- Screen 3: Scenario selection -->
+  <!-- Screen 3: Pre-test -->
   <section class="screen wide" id="screen3">
+    <div class="screen-tag">Ön test</div>
+    <h1 class="screen-title">Başlamadan önce: 10 kısa soru</h1>
+    <p class="screen-sub">
+      Bu test notunu etkilemez; amacı başlangıç noktanı görmek. Bilmediğin soruda tahmin edebilirsin,
+      ama güven düzeyini dürüstçe işaretle. Doğru yanıtları seansın sonunda, son testten sonra göreceksin.
+      Gönderdikten sonra yanıtlarını değiştiremezsin.
+    </p>
+    <div id="preTestBox"></div>
+    <div class="actions" style="margin-top:18px">
+      <div class="left">
+        <button class="btn btn-ghost" onclick="goToScreen(2)">← Geri</button>
+      </div>
+      <div class="right">
+        <button class="btn btn-primary" id="btnPreNext" style="display:none" onclick="goToScreen(4)">Hasta seçimine geç →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 4: Scenario selection -->
+  <section class="screen wide" id="screen4">
     <div class="screen-tag">Hasta seçimi</div>
     <h1 class="screen-title">Bugün kimi takip edeceksin?</h1>
     <p class="screen-sub">
@@ -582,16 +602,16 @@ body {
 
     <div class="actions">
       <div class="left">
-        <button class="btn btn-ghost" onclick="goToScreen(2)">← Geri</button>
+        <button class="btn btn-ghost" onclick="goToScreen(3)">← Geri</button>
       </div>
       <div class="right">
-        <button class="btn btn-primary" id="btnScenNext" disabled onclick="goToScreen(4)">Bu hastayla başla →</button>
+        <button class="btn btn-primary" id="btnScenNext" disabled onclick="goToScreen(5)">Bu hastayla başla →</button>
       </div>
     </div>
   </section>
 
-  <!-- Screen 4: Confirmation -->
-  <section class="screen" id="screen4">
+  <!-- Screen 5: Confirmation -->
+  <section class="screen" id="screen5">
     <div class="screen-tag">Onay</div>
     <h1 class="screen-title">Hazırsan başlıyoruz</h1>
     <p class="screen-sub">
@@ -613,7 +633,7 @@ body {
 
     <div class="actions">
       <div class="left">
-        <button class="btn btn-ghost" onclick="goToScreen(3)">← Hasta değiştir</button>
+        <button class="btn btn-ghost" onclick="goToScreen(4)">← Hasta değiştir</button>
       </div>
       <div class="right">
         <button class="btn btn-primary" onclick="finish()">Pratiğe başla →</button>
@@ -623,6 +643,7 @@ body {
 
 </div>
 
+<script src="vekg_test_bank.js"></script>
 <script>
 // ============ STORAGE ============
 const STORAGE_KEY = 'vekg_practice_state_v1';
@@ -665,10 +686,11 @@ let state = {
   ad: "",
   soyad: "",
   numara: "",
-  scenario: null
+  scenario: null,
+  preTest: null
 };
 
-const stepLabels = {1: "Hoş geldin", 2: "Kimlik", 3: "Hasta seçimi", 4: "Onay"};
+const stepLabels = {1: "Hoş geldin", 2: "Kimlik", 3: "Ön test", 4: "Hasta seçimi", 5: "Onay"};
 
 function goToScreen(n) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -676,7 +698,8 @@ function goToScreen(n) {
   state.step = n;
   document.getElementById('stepNum').textContent = n;
   document.getElementById('stepLabel').textContent = stepLabels[n];
-  if (n === 4) updateConfirm();
+  if (n === 3) renderPreTest();
+  if (n === 5) updateConfirm();
   window.scrollTo({top: 0, behavior: 'smooth'});
 }
 
@@ -721,10 +744,33 @@ function finish() {
       4: { q1: "", q2: "" }, 5: { q1: "", q2: "" }, 6: { q1: "", q2: "" }, 7: { q1: "", q2: "" }
     },
     kapanis: { 1: "", 2: "", 3: "", 4: "", 5: "" },
+    tests: { pre: state.preTest, post: null },
     meta: { startedAt: new Date().toISOString(), lastSavedAt: new Date().toISOString() }
   };
   saveState(newState);
   window.location.href = 'vekg_hub_practice_v1.html';
+}
+
+// ============ ÖN TEST ============
+function renderPreTest() {
+  const box = document.getElementById('preTestBox');
+  const next = document.getElementById('btnPreNext');
+  if (state.preTest) {
+    box.innerHTML = '<div class="vt-done"><b>✓ Ön test tamamlandı.</b> Yanıtların kaydedildi; sonuçlarını seansın sonunda son testle birlikte göreceksin.</div>';
+    next.style.display = '';
+    return;
+  }
+  next.style.display = 'none';
+  VEKGTest.mount(box, {
+    mode: 'pre',
+    seed: state.numara,
+    submitLabel: 'Ön testi gönder →',
+    onSubmit: result => {
+      state.preTest = result;
+      renderPreTest();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
 }
 
 // ============ DEVAM EDEN SEANS ============

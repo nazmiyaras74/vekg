@@ -420,12 +420,12 @@ body {
   <div class="chrome-left">
     <div class="chrome-brand">VEKG Pratiği <span class="sub">Portföy</span></div>
     <span class="chrome-status" id="chromeStatus">— Yükleniyor</span>
-    <span class="chrome-hint">Teslim için PDF'i ya da HTML dosyasını indirip hocanın belirttiği yere yükle.</span>
+    <span class="chrome-hint">PDF'i kaydederken önerilen dosya adını değiştirme; adında sonuç kodun var.</span>
   </div>
   <div class="chrome-actions">
     <button class="btn btn-ghost" onclick="goEdit()">← Düzenle</button>
     <button class="btn btn-ghost" onclick="downloadHTML()">HTML indir</button>
-    <button class="btn btn-primary" onclick="window.print()">PDF / Yazdır</button>
+    <button class="btn btn-primary" onclick="printPDF()">PDF / Yazdır</button>
     <button class="btn btn-danger" onclick="resetSession()">Yeni öğrenci için sıfırla</button>
   </div>
 </div>
@@ -435,6 +435,7 @@ body {
   <article class="document" id="document"></article>
 </div>
 
+<script src="vekg_test_bank.js"></script>
 <script>
 // ============ STORAGE ============
 const STORAGE_KEY = 'vekg_practice_state_v1';
@@ -535,6 +536,12 @@ const demoState = {
     3: "Loop büyük (QRS maks 1.67 mV) ve aşağı-sağa yönelmiş; QRS-T açısı ~38° ile konkordan kalıyor. Büyüyen ve yön değiştiren loop artmış RV kütlesini gösteriyor; T loop'u değişmediği için imza depolarizasyonda.",
     4: "Lead I negatif, aVF pozitif (frontal aks); V₁'de dominant R (horizontal düzlemde RV baskınlığı). Bu iki imza birlikte RV hipertrofisini destekliyor.",
     5: "Ahmet'in uzun yıllar süren KOAH'ı, kronik hipoksi yoluyla pulmoner damar yatağında dirence ve pulmoner hipertansiyona yol açmış. Sağ ventrikül bu yüksek dirence karşı pompalamak için kalınlaşmış (hipertrofi). Hipertrofik RV, depolarizasyon sırasında toplam dipole eskisinden çok daha büyük bir katkı veriyor. Bu da kalbin toplam elektriksel vektörünü sağa-aşağıya kaydırıyor: aks +41°'den +101°'e sapıyor. Aynı hikâye projeksiyonlar boyunca aynı imzayla görünüyor — VKG loop'u büyüyor ve sağa kayıyor, hekzaksiyelde aks RAD zonuna düşüyor, V₁'de R/S oranı tersine dönüyor. Hepsi tek bir fizyolojik mekanizmanın farklı yüzleri."
+  },
+  tests: {
+    pre:  { answers: {1:"c",2:"a",3:"b",4:"a",5:"a",6:"a",7:"a",8:"b",9:"d",10:"a"},
+            conf:    {1:2,2:0,3:1,4:0,5:0,6:1,7:0,8:1,9:0,10:0} },
+    post: { answers: {1:"c",2:"b",3:"b",4:"b",5:"b",6:"a",7:"b",8:"b",9:"d",10:"b"},
+            conf:    {1:2,2:2,3:2,4:2,5:1,6:2,7:1,8:2,9:1,10:2} }
   }
 };
 
@@ -688,6 +695,26 @@ function renderDocument() {
   });
   html += `</section>`;
 
+  // Ön test – son test
+  const T = activeState.tests || {};
+  if (T.pre || T.post) {
+    html += `
+      <section class="section">
+        <div class="section-header">
+          <div>
+            <div class="section-tag">Ön test · Son test</div>
+            <div class="section-title">Seans başı ve sonu</div>
+          </div>
+          <div class="section-status ${T.post?'':'empty'}">${T.post?'✓ tamam':'son test yok'}</div>
+        </div>
+        ${VEKGTest.summaryHTML(T.pre, T.post)}
+        ${VEKGTest.tableHTML(T.pre, T.post, false)}
+        <p style="margin-top:12px;font-size:12px;color:var(--text-muted)">Sonuç kodu (soru 1→10; 1 = doğru, 0 = yanlış) — ön test / son test:</p>
+        <div class="vt-code">${resultCode().replace('_', ' / ')}</div>
+      </section>
+    `;
+  }
+
   // Özet
   const cMod = completedModules();
   const aQ = answeredQuestions();
@@ -735,6 +762,26 @@ function goEdit() {
   window.location.href = 'vekg_hub_practice_v1.html';
 }
 
+// Dosya adı: VEKG_<numara>_<Ad>_<Soyad>_<ön test kodu>_<son test kodu>
+// Kodlar 10 haneli 0/1 dizisidir (soru 1→10). Yapılmamış test 'xxxxxxxxxx' olarak yazılır.
+function resultCode() {
+  const T = activeState.tests || {};
+  return (VEKGTest.bits(T.pre) || 'xxxxxxxxxx') + '_' + (VEKGTest.bits(T.post) || 'xxxxxxxxxx');
+}
+function fileBase() {
+  const s = activeState.student;
+  const safe = x => String(x || '').trim().replace(/\s+/g, '_').replace(/[^0-9A-Za-zÇĞİÖŞÜçğıöşü_-]/g, '');
+  return `VEKG_${safe(s.numara)}_${safe(s.ad)}_${safe(s.soyad)}_${resultCode()}`;
+}
+// Tarayıcılar PDF'i kaydederken sayfa başlığını dosya adı olarak önerir
+function printPDF() {
+  const old = document.title;
+  document.title = fileBase();
+  const restore = () => { document.title = old; window.removeEventListener('afterprint', restore); };
+  window.addEventListener('afterprint', restore);
+  window.print();
+}
+
 function downloadHTML() {
   const doc = document.getElementById('document');
   const styles = Array.from(document.styleSheets)
@@ -746,9 +793,7 @@ function downloadHTML() {
     <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   `;
   const s = activeState.student;
-  // Hocanın topladığı dosyalar karışmasın: numara + ad + soyad, yalnızca güvenli karakterler
-  const safe = x => String(x || '').trim().replace(/\s+/g, '_').replace(/[^0-9A-Za-zÇĞİÖŞÜçğıöşü_-]/g, '');
-  const fileName = `VEKG_Portfoy_${safe(s.numara)}_${safe(s.ad)}_${safe(s.soyad)}.html`;
+  const fileName = fileBase() + '.html';
   const html = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>VEKG Portföy — ${escapeHtml(s.ad)} ${escapeHtml(s.soyad)}</title>${fontLinks}<style>${styles}</style></head><body><div class="document-wrap">${doc.outerHTML}</div></body></html>`;
   const blob = new Blob([html], { type: 'text/html' });
   const url = URL.createObjectURL(blob);

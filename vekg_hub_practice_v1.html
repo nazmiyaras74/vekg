@@ -804,6 +804,11 @@ body {
           <span class="num">—</span>
           <span class="name">Kapanış sentezi</span>
         </li>
+        <li id="sontestItem" onclick="goToSonTest()">
+          <span class="icon">◇</span>
+          <span class="num">—</span>
+          <span class="name">Son test ve sonuçlar</span>
+        </li>
       </ul>
     </div>
   </aside>
@@ -856,9 +861,14 @@ body {
 
         <div class="kapanis-actions">
           <button class="btn btn-ghost" onclick="goToModule(state.currentModule)">← Modüllere dön</button>
-          <button class="btn btn-primary" onclick="finalize()">Portföyü hazırla →</button>
+          <button class="btn btn-primary" onclick="goToSonTest()">Son teste geç →</button>
         </div>
       </div>
+    </div>
+
+    <!-- Son test / sonuç ekranı -->
+    <div class="kapanis-screen" id="testScreen">
+      <div class="kapanis-wrap" id="testWrap"></div>
     </div>
 
     <!-- Reflection panel -->
@@ -912,6 +922,7 @@ body {
   </div>
 </div>
 
+<script src="vekg_test_bank.js"></script>
 <script>
 // ============ STORAGE ============
 const STORAGE_KEY = 'vekg_practice_state_v1';
@@ -928,6 +939,7 @@ function saveStateNow() {
     patient: state.patient,
     answers: state.answers,
     kapanis: state.kapanis,
+    tests: state.tests,
     nav: { currentModule: state.currentModule, view: state.view },
     meta: { startedAt: state.startedAt, lastSavedAt: new Date().toISOString() }
   };
@@ -979,6 +991,7 @@ let state = {
   panelCollapsed: false,
   answers: {},
   kapanis: { 1:"", 2:"", 3:"", 4:"", 5:"" },
+  tests: { pre: null, post: null },
   isDemo: true
 };
 modules.forEach(m => state.answers[m.id] = { q1: "", q2: "" });
@@ -990,11 +1003,12 @@ if (loaded && loaded.patient && loaded.student) {
   state.student = loaded.student;
   if (loaded.answers) state.answers = loaded.answers;
   if (loaded.kapanis) state.kapanis = loaded.kapanis;
+  if (loaded.tests) state.tests = { pre: loaded.tests.pre || null, post: loaded.tests.post || null };
   state.startedAt = (loaded.meta && loaded.meta.startedAt) || new Date().toISOString();
   if (loaded.nav) {
     const cm = Number(loaded.nav.currentModule);
     if (cm >= 1 && cm <= 7) state.currentModule = cm;
-    if (loaded.nav.view === "kapanis") state.view = "kapanis";
+    if (["kapanis", "sontest"].includes(loaded.nav.view)) state.view = loaded.nav.view;
   }
   state.isDemo = false;
 }
@@ -1060,6 +1074,7 @@ function renderSidebar() {
   // Kapanış item active state
   const kapItem = document.getElementById('kapanisItem');
   kapItem.classList.toggle('active', state.view === 'kapanis');
+  document.getElementById('sontestItem').classList.toggle('active', state.view === 'sontest');
 }
 
 function renderModuleArea() {
@@ -1119,13 +1134,21 @@ function renderAll() {
   renderHeader();
   renderSidebar();
   if (state.view === "module") {
+    document.getElementById('testScreen').classList.remove('show');
     document.getElementById('moduleArea').style.display = "flex";
     document.getElementById('kapanisScreen').classList.remove('show');
     document.getElementById('reflectionPanel').style.display = "block";
     renderModuleArea();
     renderReflection();
+  } else if (state.view === "sontest") {
+    document.getElementById('moduleArea').style.display = "none";
+    document.getElementById('kapanisScreen').classList.remove('show');
+    document.getElementById('reflectionPanel').style.display = "none";
+    document.getElementById('testScreen').classList.add('show');
+    renderTestScreen();
   } else {
     document.getElementById('moduleArea').style.display = "none";
+    document.getElementById('testScreen').classList.remove('show');
     document.getElementById('kapanisScreen').classList.add('show');
     document.getElementById('reflectionPanel').style.display = "none";
     // Load kapanis values
@@ -1150,6 +1173,52 @@ function goToKapanis() {
   state.view = "kapanis";
   saveStateNow();
   renderAll();
+}
+
+function goToSonTest() {
+  state.view = "sontest";
+  saveStateNow();
+  renderAll();
+}
+
+// Son test henüz yapılmadıysa testi, yapıldıysa ön/son karşılaştırmasını gösterir
+function renderTestScreen() {
+  const wrap = document.getElementById('testWrap');
+  const t = state.tests;
+  if (!t.post) {
+    wrap.innerHTML = `
+      <div class="tag">Son test</div>
+      <h1>Seans başındaki 10 soru, yeniden</h1>
+      <p class="lead">Aynı sorular, farklı sırayla. Notunu etkilemez. Gönderdikten sonra yanıtlarını değiştiremezsin;
+      ardından ön ve son yanıtlarını doğru yanıtlar ve açıklamalarıyla yan yana göreceksin.</p>
+      <div id="postTestBox"></div>
+      <div class="kapanis-actions"><button class="btn btn-ghost" onclick="goToKapanis()">← Kapanışa dön</button><span></span></div>`;
+    VEKGTest.mount(document.getElementById('postTestBox'), {
+      mode: 'post',
+      seed: state.student.numara,
+      submitLabel: 'Son testi gönder →',
+      onSubmit: result => {
+        state.tests.post = result;
+        saveStateNow();
+        renderAll();
+        document.getElementById('testScreen').scrollTop = 0;
+      }
+    });
+    return;
+  }
+  const noPre = !t.pre;
+  wrap.innerHTML = `
+    <div class="tag">Sonuçlar</div>
+    <h1>Seans başı ve sonu</h1>
+    <p class="lead">${noPre
+      ? 'Bu seansta ön test kaydı yok; yalnızca son test sonucun gösteriliyor.'
+      : 'Her soruda ön ve son yanıtın, seçtiğin güven düzeyiyle birlikte. Altında doğru yanıt ve kısa açıklaması var.'}</p>
+    ${VEKGTest.summaryHTML(t.pre, t.post)}
+    ${VEKGTest.tableHTML(t.pre, t.post, true)}
+    <div class="kapanis-actions">
+      <button class="btn btn-ghost" onclick="goToKapanis()">← Kapanışa dön</button>
+      <button class="btn btn-primary" onclick="finalize()">Portföyü hazırla →</button>
+    </div>`;
 }
 
 function nextModule() {
@@ -1266,6 +1335,7 @@ function openPortfolio() {
           modules.reduce((acc,m) => acc + (state.answers[m.id].q1?1:0) + (state.answers[m.id].q2?1:0), 0)
         } / 14</div>
         <div class="k">Kapanış sentezi</div><div class="v">${kapDone?'tamam':'eksik'}</div>
+        <div class="k">Ön test / son test</div><div class="v">${state.tests.pre ? VEKGTest.score(state.tests.pre) + ' / 10' : '—'} · ${state.tests.post ? VEKGTest.score(state.tests.post) + ' / 10' : 'son test yapılmadı'}</div>
       </div>
     </div>
   `;
