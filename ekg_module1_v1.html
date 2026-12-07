@@ -85,6 +85,21 @@ header p.intro em { color: var(--accent); font-style: italic; font-weight: 500; 
   font-weight: 500;
 }
 
+/* Yön modundaki açıklama notu */
+.eq-note {
+  display: none;
+  flex-basis: 100%;
+  font-family: 'Spectral', serif;
+  font-style: italic;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  background: #FFF8E5;
+  border-left: 2px solid #E8D89C;
+  padding: 6px 10px;
+  border-radius: 2px;
+}
+.eq-note.show { display: block; }
+
 /* Toggle bar */
 .toggle-bar {
   background: var(--surface);
@@ -455,13 +470,14 @@ footer {
   <span class="toggle-label">Voltaj modeli:</span>
   <div class="seg" id="seg-mode">
     <button data-mode="dir" class="active">V = H · r̂</button>
-    <button data-mode="dist">V = (H · r̂) / r</button>
+    <button data-mode="dist">V = (H · r̂) / r²</button>
     <button data-mode="finite">Sonlu dipol</button>
   </div>
   <span class="toggle-label">Alan:</span>
   <label class="check-toggle">
-    <input type="checkbox" id="show-eq"> Eş-potansiyel halkalar
+    <input type="checkbox" id="show-eq"> <span id="eq-label">Eşit okuma yönleri (cos θ sabit)</span>
   </label>
+  <div class="eq-note" id="eq-note">Bu modda uzaklık yok sayılır: çizgiler aynı okumayı veren <em>yönlerdir</em>, gerçek eş-potansiyel değildir. Gerçek eş-potansiyeller için diğer iki modu dene.</div>
 </div>
 
 <div class="layout">
@@ -655,8 +671,8 @@ footer {
 
   // ============================================================
   // Eş-potansiyel halkaları
-  // dir modu (V = H·cos θ): origin'den çıkan radyal ışınlar (sabit cos θ)
-  // dist modu (V = H·cos θ · r_ref/r): dipol-merkezli teğet çemberler
+  // dir modu (V = H·cos θ): gerçek alan değil; sabit cos θ yönleri (eşit okuma yönleri)
+  // dist modu (V = H·cos θ · (r_ref/r)²): 3B nokta dipol, kapalı loblar
   // finite modu (V = k·(1/r₊ − 1/r₋)): gerçek iki nokta yük konturları (marching squares)
   // ============================================================
   function drawEquipotentials() {
@@ -667,20 +683,23 @@ footer {
     let s = '';
 
     if (state.mode === 'dist') {
-      // Uzaklık modu (V = (H·r̂)·r_ref/r): eş-potansiyeller dipol merkezinden
-      // geçen teğet çemberlerdir. V = c için merkez (H·r_ref/(2c), 0)
-      // dipol-hizalı çerçevede, yarıçap |H·r_ref/(2c)|.
-      const vals = [0.3, 0.6, 1.0, 1.5];
-      for (const v of vals) {
+      // İdeal (nokta) dipol, 3 boyutlu iletken: V = |H|·cos θ·(r_ref/r)².
+      // V = c eş-potansiyeli: r(θ) = r_ref·√(|H|·cos θ / c) — dipol merkezinden geçen
+      // kapalı loblar. Sonlu dipolün uzak alanı bu yasaya yaklaşır (aynı seviyeler).
+      const levels = [0.2, 0.5, 1.0, 2.0, 4.0];
+      for (const v of levels) {
         for (const sign of [+1, -1]) {
-          const c = sign * v;
-          const local_cx = H * R_REF / (2 * c);
-          const r = Math.abs(local_cx);
-          if (r > 800) continue;
-          const cx = ORIGIN.x + local_cx * cosT;
-          const cy = ORIGIN.y + local_cx * sinT;
+          let d = '';
+          for (let k = 0; k <= 120; k++) {
+            const phi = -Math.PI / 2 + Math.PI * k / 120;     // dipol eksenine göre açı
+            const rr = R_REF * Math.sqrt(Math.max(0, H * Math.cos(phi) / v));
+            const lx = sign * rr * Math.cos(phi), ly = rr * Math.sin(phi);
+            const x = ORIGIN.x + lx * cosT - ly * sinT;
+            const y = ORIGIN.y + lx * sinT + ly * cosT;
+            d += (k ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+          }
           const cls = sign > 0 ? 'eq-circle-pos' : 'eq-circle-neg';
-          s += `<circle class="${cls}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}"/>`;
+          s += `<path class="${cls}" d="${d}Z"/>`;
         }
       }
       // V = 0 eş-potansiyeli: dipole dik geçen çizgi
@@ -897,9 +916,9 @@ footer {
     if (state.mode === 'dir') {
       V = state.H_mag * cosTheta;
     } else if (state.mode === 'dist') {
-      // Yön + uzaklık: 2D dipol formülü V = (H · r̂) · (r_ref / r)
-      // Eş-potansiyel halkalarının (teğet çemberler) çıkardığı matematikle birebir tutarlı.
-      const scale = R_REF / rmag_safe;
+      // İdeal nokta dipol (3B hacim iletken): V = (H · r̂) · (r_ref / r)²
+      // Sonlu dipolün uzak alanıyla aynı yasa; r = r_ref'te iki mod da aynı değeri verir.
+      const scale = (R_REF / rmag_safe) ** 2;
       V = state.H_mag * cosTheta * scale;
     } else {
       // Sonlu dipol: V = k · q · (1/r₊ − 1/r₋), iki nokta yükten yayılan gerçek potansiyel
@@ -962,9 +981,9 @@ footer {
         formulaHead.textContent = 'V = H · r̂ = |H| · cos θ';
         fRline.style.display = 'none';
       } else {
-        formulaHead.textContent = 'V = (H · r̂) · (r_ref / |r|)';
+        formulaHead.textContent = 'V = (H · r̂) · (r_ref / |r|)²';
         fRline.style.display = '';
-        fR.textContent = (R_REF / rmag_safe).toFixed(3);
+        fR.textContent = ((R_REF / rmag_safe) ** 2).toFixed(3);
       }
       fH.textContent = state.H_mag.toFixed(2);
       fCos.textContent = (cosTheta >= 0 ? '+' : '−') + Math.abs(cosTheta).toFixed(3);
@@ -1077,7 +1096,8 @@ footer {
       document.querySelectorAll('#seg-mode button').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       state.mode = btn.dataset.mode;
-      drawEquipotentials();  // Eş-potansiyel geometrisi moda bağlı (çember vs ışın)
+      drawEquipotentials();  // Eş-potansiyel geometrisi moda bağlı
+      updateEqLabel();
       update();
     });
   });
@@ -1088,7 +1108,15 @@ footer {
   $('show-eq').addEventListener('change', e => {
     state.showEq = e.target.checked;
     drawEquipotentials();
+    updateEqLabel();
   });
+
+  // Yön modunda çizgiler gerçek eş-potansiyel değildir: etiketi ve notu moda göre değiştir
+  function updateEqLabel() {
+    const dirMode = state.mode === 'dir';
+    $('eq-label').textContent = dirMode ? 'Eşit okuma yönleri (cos θ sabit)' : 'Eş-potansiyel eğriler';
+    $('eq-note').classList.toggle('show', dirMode && state.showEq);
+  }
 
   // ============================================================
   // Preset prob konumları
